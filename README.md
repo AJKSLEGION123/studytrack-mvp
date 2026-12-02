@@ -2,7 +2,8 @@
 
 Веб-приложение для управления учебными дедлайнами студента с автоматической приоритизацией срочности, фильтрацией и локальным сохранением состояния.
 
-- **Продакшен-деплой (Vercel)**: будет добавлен после публикации
+- **Продакшен-деплой (Vercel)**: https://studytrack-mvp.vercel.app
+- **Публичный GitHub**: https://github.com/AJKSLEGION123/studytrack-mvp
 - **Стек**: React 19, Vite 6, Pure ESM Domain Layer (`node --test`), CSS Design Tokens
 
 ## Реализованные функции MVP (6)
