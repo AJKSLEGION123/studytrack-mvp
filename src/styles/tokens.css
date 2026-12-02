@@ -1,0 +1,58 @@
+:root {
+  --bg: #F6F4EF;
+  --surface: #FFFFFF;
+  --surface-subtle: #FAF8F4;
+  --border: #E5E0D5;
+  --border-strong: #CFC7B8;
+
+  --text: #1F2A37;
+  --text-muted: #5F6773;
+
+  --blue: #2F5D8C;
+  --blue-hover: #254A70;
+  --blue-soft: #E3EBF4;
+
+  --terra: #D9583B;
+  --terra-hover: #BE482D;
+  --terra-soft: #FBE6DF;
+
+  --amber: #B45309;
+  --amber-soft: #FEF3C7;
+
+  --green: #15803D;
+  --green-soft: #DCFCE7;
+
+  --purple: #6D28D9;
+  --purple-soft: #EDE9FE;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgba(31, 42, 55, 0.05);
+  --shadow-md: 0 8px 24px rgba(31, 42, 55, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: var(--blue);
+}
