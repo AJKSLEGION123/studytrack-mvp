@@ -1,0 +1,76 @@
+import { TASK_STATUS } from "../domain/planner.js";
+
+export const SUBJECT_COLORS = {
+  "AI Core": "#2F5D8C",
+  "Vibe Coding": "#0891B2",
+  "Product Start": "#D9583B",
+  "HTML & CSS": "#7C3AED",
+  "Базы данных": "#16A34A",
+};
+
+function offsetIso(hoursOffset) {
+  const base = new Date();
+  base.setMinutes(0, 0, 0);
+  base.setTime(base.getTime() + hoursOffset * 3600000);
+  return base.toISOString().slice(0, 16);
+}
+
+export function createDemoTasks() {
+  return [
+    {
+      id: "st-1",
+      title: "Кликабельный прототип MVP (ссылка Figma)",
+      subject: "Product Start",
+      deadline: offsetIso(-14),
+      estimatedHours: 2,
+      status: TASK_STATUS.TODO,
+      url: "https://mystat.itstep.org/homework",
+      notes: "Открыть доступ по ссылке и переотправить на проверку Утепергенову Никите.",
+      remindInTg: true,
+    },
+    {
+      id: "st-2",
+      title: "Финальный проект: деплой StudyTrack на Vercel",
+      subject: "Vibe Coding",
+      deadline: offsetIso(5),
+      estimatedHours: 3,
+      status: TASK_STATUS.IN_PROGRESS,
+      url: "https://mystat.itstep.org/homework",
+      notes: "GitHub с историей коммитов, README.md, REFLECTION.md и 4–6 функций MVP.",
+      remindInTg: true,
+    },
+    {
+      id: "st-3",
+      title: "Работа с AI-ассистентом в коде (часть 2)",
+      subject: "AI Core",
+      deadline: offsetIso(72),
+      estimatedHours: 3,
+      status: TASK_STATUS.IN_PROGRESS,
+      url: "https://mystat.itstep.org/homework",
+      notes: "Расширить DeadlinePlanner: статусы, фильтрация, JSON-хранилище и 3 E2E сценария.",
+      remindInTg: true,
+    },
+    {
+      id: "st-4",
+      title: "Лабораторная №4: SQL-запросы и индексы",
+      subject: "Базы данных",
+      deadline: offsetIso(110),
+      estimatedHours: 2.5,
+      status: TASK_STATUS.TODO,
+      url: "",
+      notes: "Сдать файл .sql и скриншоты выполнения запросов в PostgreSQL.",
+      remindInTg: false,
+    },
+    {
+      id: "st-5",
+      title: "Каталог книг на CSS Grid (адаптив)",
+      subject: "HTML & CSS",
+      deadline: offsetIso(240),
+      estimatedHours: 2,
+      status: TASK_STATUS.DONE,
+      url: "https://mystat.itstep.org/homework",
+      notes: "Сдано и находится на проверке.",
+      remindInTg: false,
+    },
+  ];
+}

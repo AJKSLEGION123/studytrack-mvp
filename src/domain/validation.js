@@ -1,0 +1,54 @@
+/**
+ * Validates task form inputs and returns field-level Russian error messages.
+ */
+export function validateTaskInput(input) {
+  const errors = {};
+  const title = (input.title || "").trim();
+  const subject = (input.subject || "").trim();
+  const deadline = (input.deadline || "").trim();
+  const url = (input.url || "").trim();
+  const hours = Number(input.estimatedHours);
+
+  if (!title) {
+    errors.title = "Введите название задания.";
+  } else if (title.length < 3 || title.length > 120) {
+    errors.title = "Название должно быть от 3 до 120 символов.";
+  }
+
+  if (!subject) {
+    errors.subject = "Укажите предмет.";
+  } else if (subject.length > 60) {
+    errors.subject = "Название предмета не длиннее 60 символов.";
+  }
+
+  if (!deadline) {
+    errors.deadline = "Выберите дату и время дедлайна.";
+  } else {
+    const parsed = new Date(deadline);
+    if (Number.isNaN(parsed.getTime())) {
+      errors.deadline = "Неверный формат даты дедлайна.";
+    } else if (parsed.getFullYear() < 2024 || parsed.getFullYear() > 2035) {
+      errors.deadline = "Укажите реальный год дедлайна (2024–2035).";
+    }
+  }
+
+  if (Number.isNaN(hours) || hours < 0.5 || hours > 100) {
+    errors.estimatedHours = "Оценка трудозатрат должна быть от 0.5 до 100 часов.";
+  }
+
+  if (url) {
+    try {
+      const parsedUrl = new URL(url);
+      if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+        errors.url = "Ссылка должна начинаться с http:// или https://";
+      }
+    } catch {
+      errors.url = "Некорректный формат ссылки (пример: https://mystat.itstep.org).";
+    }
+  }
+
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors,
+  };
+}
