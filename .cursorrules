@@ -1,0 +1,16 @@
+# StudyTrack MVP — AI Coding Rules
+
+You are assisting in building **StudyTrack**, a student deadline planner web MVP (ITSTEP Final Project: Vibe Coding Sprint).
+
+## Architecture & Code Style
+- Keep domain logic strictly separate from React UI components (`src/domain/` must stay pure ES modules testable with `node --test`).
+- Never duplicate priority calculation, deadline formatting, or validation logic across components.
+- Handle user input errors explicitly with clear Russian field-level validation messages (empty title/subject, invalid date, non-positive estimated hours, malformed URL).
+- Visual design system follows the StudyTrack palette:
+  - Background: `#F6F4EF` (warm milk)
+  - Surface cards: `#FFFFFF`
+  - Primary brand: `#2F5D8C` (deep blue)
+  - Accent / urgent: `#D9583B` (terracotta)
+  - Ink / text: `#1F2A37`, muted `#5F6773`
+  - Font: `Inter`, crisp 1px borders, clear spacing.
+- Maintain clean Git commits per feature and verify `npm test` + `npm run build` after every change.
