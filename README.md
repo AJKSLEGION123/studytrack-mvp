@@ -19,16 +19,18 @@
 src/
   domain/
     planner.js       # Расчёт срочности, группировка, фильтрация и статистика
-    validation.js    # Полевая валидация формы задачи
+    validation.js    # Полевая валидация и нормализация данных задачи
   data/
     demoTasks.js     # Демонстрационный набор учебных задач и цвета предметов
+  utils/
+    storage.js       # Безопасное чтение и запись JSON в localStorage
   hooks/
-    useTasks.js      # Состояние задач и Telegram-настроек + localStorage
+    useTasks.js      # Состояние задач и Telegram-настроек
   components/
     Sidebar.jsx, StatsStrip.jsx, TaskList.jsx,
     TaskFormModal.jsx, TaskDetailModal.jsx, TelegramModal.jsx, SubjectsView.jsx
 tests/
-  planner.test.mjs, validation.test.mjs
+  planner.test.mjs, validation.test.mjs, storage.test.mjs
 ```
 
 ## Локальный запуск и проверка

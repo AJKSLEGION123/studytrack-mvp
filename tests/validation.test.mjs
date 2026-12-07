@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateTaskInput } from "../src/domain/validation.js";
+import { normalizeTaskPayload, validateTaskInput } from "../src/domain/validation.js";
 
 test("validateTaskInput rejects empty fields, bad hours, and invalid URLs", () => {
   const res = validateTaskInput({
@@ -30,4 +30,23 @@ test("validateTaskInput accepts valid complete task payload", () => {
 
   assert.equal(res.isValid, true);
   assert.deepEqual(res.errors, {});
+});
+
+test("normalizeTaskPayload trims strings and casts numeric/boolean fields", () => {
+  const normalized = normalizeTaskPayload({
+    title: "  Лабораторная работа  ",
+    subject: " GitHub Actions ",
+    deadline: "2026-12-11T20:00",
+    estimatedHours: "4",
+    url: " https://github.com/AJKSLEGION123 ",
+    notes: " Проверить автотесты ",
+    remindInTg: 1,
+  });
+
+  assert.equal(normalized.title, "Лабораторная работа");
+  assert.equal(normalized.subject, "GitHub Actions");
+  assert.equal(normalized.estimatedHours, 4);
+  assert.equal(normalized.url, "https://github.com/AJKSLEGION123");
+  assert.equal(normalized.notes, "Проверить автотесты");
+  assert.equal(normalized.remindInTg, true);
 });

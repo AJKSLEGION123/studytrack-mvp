@@ -52,3 +52,15 @@ export function validateTaskInput(input) {
     errors,
   };
 }
+
+export function normalizeTaskPayload(payload) {
+  return {
+    title: (payload.title || "").trim(),
+    subject: (payload.subject || "").trim(),
+    deadline: (payload.deadline || "").trim(),
+    estimatedHours: Number(payload.estimatedHours),
+    url: (payload.url || "").trim(),
+    notes: (payload.notes || "").trim(),
+    remindInTg: Boolean(payload.remindInTg),
+  };
+}
