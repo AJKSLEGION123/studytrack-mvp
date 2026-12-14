@@ -21,7 +21,7 @@ export function App() {
     telegram,
     setTelegram,
     syncCode,
-    setSyncCode,
+    switchCode,
     sync,
     addTask,
     updateTask,
@@ -230,7 +230,7 @@ export function App() {
           syncCode={syncCode}
           sync={sync}
           onChangeCode={(code) => {
-            setSyncCode(code);
+            switchCode(code);
             resetFilters();
           }}
           onClose={() => setShowSync(false)}

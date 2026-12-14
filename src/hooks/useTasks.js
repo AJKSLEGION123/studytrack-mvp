@@ -25,7 +25,7 @@ export function useTasks() {
     () => readJsonStorage(SYNC_CODE_KEY, null, isValidSyncCode) || createSyncCode()
   );
 
-  const sync = useServerSync(tasks, setTasks, syncCode);
+  const { sync, markChanged, switchCode } = useServerSync(tasks, setTasks, syncCode, setSyncCode);
 
   useEffect(() => {
     writeJsonStorage(STORAGE_KEY, tasks);
@@ -39,28 +39,33 @@ export function useTasks() {
     writeJsonStorage(TG_KEY, telegram);
   }, [telegram]);
 
+  function changeTasks(update) {
+    setTasks(update);
+    markChanged();
+  }
+
   function addTask(payload) {
     const item = {
       id: `st-${Date.now()}`,
       ...normalizeTaskPayload(payload),
       status: TASK_STATUS.TODO,
     };
-    setTasks((prev) => [item, ...prev]);
+    changeTasks((prev) => [item, ...prev]);
   }
 
   function updateTask(id, payload) {
     const normalized = normalizeTaskPayload(payload);
-    setTasks((prev) =>
+    changeTasks((prev) =>
       prev.map((t) => (t.id === id ? { ...t, ...normalized } : t))
     );
   }
 
   function setStatus(id, status) {
-    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status } : t)));
+    changeTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status } : t)));
   }
 
   function toggleDone(id) {
-    setTasks((prev) =>
+    changeTasks((prev) =>
       prev.map((t) =>
         t.id === id
           ? { ...t, status: t.status === TASK_STATUS.DONE ? TASK_STATUS.TODO : TASK_STATUS.DONE }
@@ -70,11 +75,11 @@ export function useTasks() {
   }
 
   function deleteTask(id) {
-    setTasks((prev) => prev.filter((t) => t.id !== id));
+    changeTasks((prev) => prev.filter((t) => t.id !== id));
   }
 
   function resetDemo() {
-    setTasks(createDemoTasks());
+    changeTasks(createDemoTasks());
   }
 
   return {
@@ -82,7 +87,7 @@ export function useTasks() {
     telegram,
     setTelegram,
     syncCode,
-    setSyncCode,
+    switchCode,
     sync,
     addTask,
     updateTask,
