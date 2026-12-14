@@ -9,7 +9,7 @@ import {
 } from "../domain/planner.js";
 import { Modal } from "./Modal.jsx";
 
-export function TaskDetailModal({ task, onEdit, onDelete, onStatusChange, onClose }) {
+export function TaskDetailModal({ task, onEdit, onDelete, onToggleDone, onClose }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const bucket = classifyTaskUrgency(task);
 
@@ -54,10 +54,7 @@ export function TaskDetailModal({ task, onEdit, onDelete, onStatusChange, onClos
             type="button"
             className="btn btn-primary"
             onClick={() => {
-              onStatusChange(
-                task.id,
-                task.status === TASK_STATUS.DONE ? TASK_STATUS.TODO : TASK_STATUS.DONE
-              );
+              onToggleDone(task.id);
               onClose();
             }}
           >

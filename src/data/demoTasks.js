@@ -8,6 +8,12 @@ export const SUBJECT_COLORS = {
   "Базы данных": "#16A34A",
 };
 
+const DEFAULT_SUBJECT_COLOR = "#5F6773";
+
+export function getSubjectColor(subject) {
+  return SUBJECT_COLORS[subject] || DEFAULT_SUBJECT_COLOR;
+}
+
 function pad(value) {
   return String(value).padStart(2, "0");
 }

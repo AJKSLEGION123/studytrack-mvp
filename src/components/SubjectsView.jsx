@@ -1,5 +1,5 @@
 import { classifyTaskUrgency, TASK_STATUS, URGENCY_BUCKETS } from "../domain/planner.js";
-import { SUBJECT_COLORS } from "../data/demoTasks.js";
+import { getSubjectColor } from "../data/demoTasks.js";
 
 export function SubjectsView({ tasks, onSelectSubject }) {
   const bySubject = {};
@@ -23,7 +23,7 @@ export function SubjectsView({ tasks, onSelectSubject }) {
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 14 }}>
       {Object.entries(bySubject).map(([subject, info]) => {
-        const color = SUBJECT_COLORS[subject] || "#2F5D8C";
+        const color = getSubjectColor(subject);
         const progress = Math.round((info.done / info.total) * 100);
         return (
           <div

@@ -2,12 +2,12 @@ import {
   BUCKET_META,
   formatDateRu,
   formatDeadlineCountdown,
-  STATUS_LABELS,
   TASK_STATUS,
   URGENCY_BUCKETS,
 } from "../domain/planner.js";
-import { SUBJECT_COLORS } from "../data/demoTasks.js";
+import { getSubjectColor } from "../data/demoTasks.js";
 import { CheckIcon } from "./Icons.jsx";
+import { StatusOptions } from "./StatusOptions.jsx";
 
 const BUCKET_ORDER = [
   URGENCY_BUCKETS.OVERDUE,
@@ -87,7 +87,7 @@ export function TaskList({
 
             {items.map((task) => {
               const isDone = task.status === TASK_STATUS.DONE;
-              const subjColor = SUBJECT_COLORS[task.subject] || "#5F6773";
+              const subjColor = getSubjectColor(task.subject);
               return (
                 <div
                   key={task.id}
@@ -120,9 +120,7 @@ export function TaskList({
                     value={task.status}
                     onChange={(e) => onStatusChange(task.id, e.target.value)}
                   >
-                    <option value={TASK_STATUS.TODO}>{STATUS_LABELS[TASK_STATUS.TODO]}</option>
-                    <option value={TASK_STATUS.IN_PROGRESS}>{STATUS_LABELS[TASK_STATUS.IN_PROGRESS]}</option>
-                    <option value={TASK_STATUS.DONE}>{STATUS_LABELS[TASK_STATUS.DONE]}</option>
+                    <StatusOptions />
                   </select>
 
                   <span className={`pill ${badgeClass(task.bucket)}`}>

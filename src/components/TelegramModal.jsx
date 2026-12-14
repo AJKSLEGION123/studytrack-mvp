@@ -2,8 +2,8 @@ import { useState } from "react";
 import { Modal } from "./Modal.jsx";
 
 export function TelegramModal({ telegram, onSave, onClose }) {
-  const [handle, setHandle] = useState(telegram.handle || "@pavel_student");
-  const [leadHours, setLeadHours] = useState(telegram.leadHours || 24);
+  const [handle, setHandle] = useState(telegram.handle);
+  const [leadHours, setLeadHours] = useState(telegram.leadHours);
   const [err, setErr] = useState("");
 
   function handleConnect(e) {

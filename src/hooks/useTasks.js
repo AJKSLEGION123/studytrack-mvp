@@ -13,9 +13,10 @@ export function useTasks() {
     restoreStoredTasks(readJsonStorage(STORAGE_KEY, null), createDemoTasks)
   );
 
-  const [telegram, setTelegram] = useState(() =>
-    readJsonStorage(TG_KEY, DEFAULT_TG, (v) => v && typeof v === "object")
-  );
+  const [telegram, setTelegram] = useState(() => ({
+    ...DEFAULT_TG,
+    ...readJsonStorage(TG_KEY, {}, (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v)),
+  }));
 
   useEffect(() => {
     writeJsonStorage(STORAGE_KEY, tasks);

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { computeStats, filterAndGroupTasks, STATUS_LABELS, TASK_STATUS } from "./domain/planner.js";
-import { SUBJECT_COLORS } from "./data/demoTasks.js";
+import { computeStats, filterAndGroupTasks } from "./domain/planner.js";
+import { getSubjectColor } from "./data/demoTasks.js";
 import { useTasks } from "./hooks/useTasks.js";
 import { PlusIcon, SearchIcon } from "./components/Icons.jsx";
 import { Sidebar } from "./components/Sidebar.jsx";
@@ -10,6 +10,7 @@ import { TaskFormModal } from "./components/TaskFormModal.jsx";
 import { TaskDetailModal } from "./components/TaskDetailModal.jsx";
 import { TelegramModal } from "./components/TelegramModal.jsx";
 import { SubjectsView } from "./components/SubjectsView.jsx";
+import { StatusOptions } from "./components/StatusOptions.jsx";
 
 export function App() {
   const {
@@ -36,6 +37,7 @@ export function App() {
   const [showTg, setShowTg] = useState(false);
 
   const stats = useMemo(() => computeStats(tasks), [tasks]);
+  const urgentCount = stats.overdue + stats.today;
   const subjects = useMemo(() => [...new Set(tasks.map((t) => t.subject))], [tasks]);
 
   const groups = useMemo(
@@ -61,7 +63,7 @@ export function App() {
       <Sidebar
         activeView={view}
         onNavigate={setView}
-        urgentCount={stats.overdue + stats.today}
+        urgentCount={urgentCount}
         telegram={telegram}
         onOpenTelegram={() => setShowTg(true)}
       />
@@ -72,7 +74,7 @@ export function App() {
             <div>
               <h1>{view === "tasks" ? "Мои дедлайны" : "Сводка по предметам"}</h1>
               <p className="page-sub">
-                Всего задач: {stats.total} · В работе: {stats.inProgress} · Срочных: {stats.overdue + stats.today}
+                Всего задач: {stats.total} · В работе: {stats.inProgress} · Срочных: {urgentCount}
               </p>
             </div>
             <div className="header-actions">
@@ -112,9 +114,7 @@ export function App() {
                   onChange={(e) => setStatusFilter(e.target.value)}
                 >
                   <option value="ALL">Все статусы</option>
-                  <option value={TASK_STATUS.TODO}>{STATUS_LABELS[TASK_STATUS.TODO]}</option>
-                  <option value={TASK_STATUS.IN_PROGRESS}>{STATUS_LABELS[TASK_STATUS.IN_PROGRESS]}</option>
-                  <option value={TASK_STATUS.DONE}>{STATUS_LABELS[TASK_STATUS.DONE]}</option>
+                  <StatusOptions />
                 </select>
               </div>
 
@@ -133,10 +133,7 @@ export function App() {
                     className={`chip ${subjectFilter === subj ? "active" : ""}`}
                     onClick={() => setSubjectFilter(subjectFilter === subj ? "ALL" : subj)}
                   >
-                    <span
-                      className="dot"
-                      style={{ background: SUBJECT_COLORS[subj] || "#5F6773" }}
-                    />
+                    <span className="dot" style={{ background: getSubjectColor(subj) }} />
                     {subj}
                   </button>
                 ))}
@@ -192,7 +189,7 @@ export function App() {
             setEditingTask(t);
           }}
           onDelete={deleteTask}
-          onStatusChange={setStatus}
+          onToggleDone={toggleDone}
         />
       )}
 
