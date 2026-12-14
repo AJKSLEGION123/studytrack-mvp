@@ -1,14 +1,14 @@
 import { TASK_STATUS } from "../domain/planner.js";
 
 export const SUBJECT_COLORS = {
-  "AI Core": "#2F5D8C",
-  "Vibe Coding": "#0891B2",
-  "Product Start": "#D9583B",
-  "HTML & CSS": "#7C3AED",
-  "Базы данных": "#16A34A",
+  "AI Core": "var(--subject-blue)",
+  "Vibe Coding": "var(--subject-cyan)",
+  "Product Start": "var(--subject-terra)",
+  "HTML & CSS": "var(--subject-violet)",
+  "Базы данных": "var(--subject-green)",
 };
 
-const DEFAULT_SUBJECT_COLOR = "#5F6773";
+const DEFAULT_SUBJECT_COLOR = "var(--subject-default)";
 
 export function getSubjectColor(subject) {
   return SUBJECT_COLORS[subject] || DEFAULT_SUBJECT_COLOR;

@@ -11,6 +11,7 @@
   --blue: #2F5D8C;
   --blue-hover: #254A70;
   --blue-soft: #E3EBF4;
+  --blue-border: #BDD0E4;
 
   --terra: #D9583B;
   --terra-hover: #BE482D;
@@ -22,6 +23,17 @@
 
   --green: #15803D;
   --green-soft: #DCFCE7;
+
+  --text-inverse: #FFFFFF;
+  --field-bg: #FFFFFF;
+  --backdrop: rgba(17, 24, 39, 0.45);
+
+  --subject-blue: #2F5D8C;
+  --subject-cyan: #0891B2;
+  --subject-terra: #D9583B;
+  --subject-violet: #7C3AED;
+  --subject-green: #16A34A;
+  --subject-default: #5F6773;
 
   --radius-md: 12px;
   --radius-lg: 16px;
