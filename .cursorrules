@@ -15,3 +15,10 @@ You are assisting in building **StudyTrack**, a student deadline planner web MVP
   - Ink / text: `#1F2A37`, muted `#5F6773`
   - Font: `Inter`, crisp 1px borders, clear spacing.
 - Maintain clean Git commits per feature and verify `npm test` + `npm run build` after every change.
+
+## Backend (Vercel Functions + Vercel Blob)
+- `/api/*.js` handlers are thin: parse the request, call `server/tasksService.js`, return `Response.json`. Logic lives in the service, which receives storage as `{ read, write }`.
+- Reuse `src/domain/validation.js` and `src/domain/syncCode.js` on the server; never duplicate validation rules.
+- Blob access is private; pathname `tasks/<code>.json`, overwrite allowed, no random suffix.
+- Return 400 with Russian messages for bad input, 405 for other methods, 500 with a generic message when storage fails.
+- Never commit `.env*` files and never print or return `BLOB_READ_WRITE_TOKEN`.
