@@ -8,14 +8,22 @@ export const SUBJECT_COLORS = {
   "Базы данных": "#16A34A",
 };
 
-function offsetIso(hoursOffset) {
-  const base = new Date();
-  base.setMinutes(0, 0, 0);
-  base.setTime(base.getTime() + hoursOffset * 3600000);
-  return base.toISOString().slice(0, 16);
+function pad(value) {
+  return String(value).padStart(2, "0");
 }
 
-export function createDemoTasks() {
+function toLocalDateTime(date) {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+export function createDemoTasks(now = new Date()) {
+  function offsetIso(hoursOffset) {
+    const base = new Date(now.getTime());
+    base.setMinutes(0, 0, 0);
+    base.setTime(base.getTime() + hoursOffset * 3600000);
+    return toLocalDateTime(base);
+  }
+
   return [
     {
       id: "st-1",
