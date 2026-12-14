@@ -39,16 +39,17 @@ export function App() {
   const stats = useMemo(() => computeStats(tasks), [tasks]);
   const urgentCount = stats.overdue + stats.today;
   const subjects = useMemo(() => [...new Set(tasks.map((t) => t.subject))], [tasks]);
+  const activeSubject = subjects.includes(subjectFilter) ? subjectFilter : "ALL";
 
   const groups = useMemo(
     () =>
       filterAndGroupTasks(tasks, {
-        subject: subjectFilter,
+        subject: activeSubject,
         status: statusFilter,
         urgency: urgencyFilter,
         query,
       }),
-    [tasks, subjectFilter, statusFilter, urgencyFilter, query]
+    [tasks, activeSubject, statusFilter, urgencyFilter, query]
   );
 
   function resetFilters() {
@@ -56,6 +57,12 @@ export function App() {
     setStatusFilter("ALL");
     setUrgencyFilter("ALL");
     setQuery("");
+  }
+
+  function handleResetDemo() {
+    if (!window.confirm("Заменить все задачи демо-набором? Ваши задачи будут удалены.")) return;
+    resetDemo();
+    resetFilters();
   }
 
   return (
@@ -78,7 +85,7 @@ export function App() {
               </p>
             </div>
             <div className="header-actions">
-              <button type="button" className="btn btn-secondary" onClick={resetDemo}>
+              <button type="button" className="btn btn-secondary" onClick={handleResetDemo}>
                 Сбросить демо
               </button>
               <button type="button" className="btn btn-primary" onClick={() => setShowCreate(true)}>
@@ -121,7 +128,7 @@ export function App() {
               <div className="chips-row">
                 <button
                   type="button"
-                  className={`chip ${subjectFilter === "ALL" ? "active" : ""}`}
+                  className={`chip ${activeSubject === "ALL" ? "active" : ""}`}
                   onClick={() => setSubjectFilter("ALL")}
                 >
                   Все предметы
@@ -130,8 +137,8 @@ export function App() {
                   <button
                     type="button"
                     key={subj}
-                    className={`chip ${subjectFilter === subj ? "active" : ""}`}
-                    onClick={() => setSubjectFilter(subjectFilter === subj ? "ALL" : subj)}
+                    className={`chip ${activeSubject === subj ? "active" : ""}`}
+                    onClick={() => setSubjectFilter(activeSubject === subj ? "ALL" : subj)}
                   >
                     <span className="dot" style={{ background: getSubjectColor(subj) }} />
                     {subj}
