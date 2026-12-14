@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readJsonStorage, writeJsonStorage } from "../src/utils/storage.js";
+import { restoreStoredTasks } from "../src/domain/validation.js";
+import { formatDateRu, formatDeadlineCountdown } from "../src/domain/planner.js";
 
 function withMockStorage(fn) {
   const store = new Map();
@@ -35,4 +37,20 @@ test("writeJsonStorage serializes and readJsonStorage restores valid data", () =
     assert.equal(writeJsonStorage("tasks", payload), true);
     assert.deepEqual(readJsonStorage("tasks", [], Array.isArray), payload);
   });
+});
+
+test("restoreStoredTasks keeps an empty list and drops malformed tasks", () => {
+  const demo = () => [{ id: "demo" }];
+  const good = { id: "t1", title: "SQL", subject: "Базы данных", deadline: "2026-12-14T18:00", estimatedHours: 2, status: "TODO" };
+
+  assert.deepEqual(restoreStoredTasks(null, demo), [{ id: "demo" }]);
+  assert.deepEqual(restoreStoredTasks({ not: "array" }, demo), [{ id: "demo" }]);
+  assert.deepEqual(restoreStoredTasks([], demo), []);
+  assert.deepEqual(restoreStoredTasks([good, { id: "x", title: "old schema", status: "TODO" }, null], demo), [good]);
+  assert.deepEqual(restoreStoredTasks([{ id: "x", deadline: "not-a-date" }], demo), [{ id: "demo" }]);
+});
+
+test("date formatters do not crash on a missing deadline", () => {
+  assert.equal(formatDateRu(undefined), "—");
+  assert.equal(formatDeadlineCountdown("not-a-date"), "—");
 });

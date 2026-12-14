@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createDemoTasks } from "../data/demoTasks.js";
 import { TASK_STATUS } from "../domain/planner.js";
-import { normalizeTaskPayload } from "../domain/validation.js";
+import { normalizeTaskPayload, restoreStoredTasks } from "../domain/validation.js";
 import { readJsonStorage, writeJsonStorage } from "../utils/storage.js";
 
 const STORAGE_KEY = "studytrack_mvp_tasks_v1";
@@ -10,7 +10,7 @@ const DEFAULT_TG = { connected: false, handle: "@pavel_student", leadHours: 24 }
 
 export function useTasks() {
   const [tasks, setTasks] = useState(() =>
-    readJsonStorage(STORAGE_KEY, createDemoTasks(), (v) => Array.isArray(v) && v.length > 0)
+    restoreStoredTasks(readJsonStorage(STORAGE_KEY, null), createDemoTasks)
   );
 
   const [telegram, setTelegram] = useState(() =>

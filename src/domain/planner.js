@@ -59,6 +59,7 @@ export function classifyTaskUrgency(task, now = new Date()) {
 export function formatDeadlineCountdown(deadlineIso, now = new Date()) {
   const target = new Date(deadlineIso);
   const diffMs = target.getTime() - now.getTime();
+  if (Number.isNaN(diffMs)) return "—";
   const absHours = Math.round(Math.abs(diffMs) / 3600000);
   const days = Math.floor(absHours / 24);
   const remHours = absHours % 24;
@@ -75,6 +76,7 @@ export function formatDeadlineCountdown(deadlineIso, now = new Date()) {
 
 export function formatDateRu(deadlineIso) {
   const d = new Date(deadlineIso);
+  if (Number.isNaN(d.getTime())) return "—";
   return new Intl.DateTimeFormat("ru-RU", {
     weekday: "short",
     day: "numeric",

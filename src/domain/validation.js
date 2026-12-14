@@ -1,3 +1,7 @@
+import { TASK_STATUS } from "./planner.js";
+
+const KNOWN_STATUSES = Object.values(TASK_STATUS);
+
 /**
  * Validates task form inputs and returns field-level Russian error messages.
  */
@@ -63,4 +67,23 @@ export function normalizeTaskPayload(payload) {
     notes: (payload.notes || "").trim(),
     remindInTg: Boolean(payload.remindInTg),
   };
+}
+
+export function isStoredTask(task) {
+  return (
+    Boolean(task) &&
+    typeof task.id === "string" &&
+    typeof task.title === "string" &&
+    typeof task.subject === "string" &&
+    typeof task.deadline === "string" &&
+    !Number.isNaN(new Date(task.deadline).getTime()) &&
+    Number.isFinite(Number(task.estimatedHours)) &&
+    KNOWN_STATUSES.includes(task.status)
+  );
+}
+
+export function restoreStoredTasks(stored, createFallback) {
+  if (!Array.isArray(stored)) return createFallback();
+  const valid = stored.filter(isStoredTask);
+  return stored.length > 0 && valid.length === 0 ? createFallback() : valid;
 }
