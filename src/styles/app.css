@@ -549,6 +549,7 @@
 
 .modal-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   justify-content: flex-end;
   margin-top: 20px;
@@ -588,5 +589,21 @@
   }
   .main-area {
     padding: 20px 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .task-card {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+  .task-main {
+    flex: 1 1 calc(100% - 38px);
+  }
+  .status-select {
+    margin-left: 38px;
+  }
+  .task-card .pill {
+    margin-left: auto;
   }
 }
