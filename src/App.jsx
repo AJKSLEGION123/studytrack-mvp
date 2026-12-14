@@ -122,7 +122,7 @@ export function App() {
                   <SearchIcon size={16} />
                   <input
                     aria-label="Поиск по заданиям"
-                    placeholder="Поиск по названию, предмету или заметке..."
+                    placeholder="Поиск по заданиям…"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                   />
