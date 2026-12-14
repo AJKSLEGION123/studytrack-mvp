@@ -18,12 +18,12 @@ export const URGENCY_BUCKETS = {
   DONE: "DONE",
 };
 
-export const BUCKET_META = {
-  [URGENCY_BUCKETS.OVERDUE]: { title: "Просрочено", priority: "CRITICAL" },
-  [URGENCY_BUCKETS.TODAY]: { title: "Сегодня / Срочно", priority: "HIGH" },
-  [URGENCY_BUCKETS.WEEK]: { title: "На этой неделе", priority: "MEDIUM" },
-  [URGENCY_BUCKETS.LATER]: { title: "Позже", priority: "LOW" },
-  [URGENCY_BUCKETS.DONE]: { title: "Завершено", priority: "LOW" },
+export const BUCKET_TITLES = {
+  [URGENCY_BUCKETS.OVERDUE]: "Просрочено / Критично",
+  [URGENCY_BUCKETS.TODAY]: "Сегодня / Срочно",
+  [URGENCY_BUCKETS.WEEK]: "На этой неделе",
+  [URGENCY_BUCKETS.LATER]: "Позже",
+  [URGENCY_BUCKETS.DONE]: "Завершено",
 };
 
 /**
@@ -41,13 +41,7 @@ export function classifyTaskUrgency(task, now = new Date()) {
   if (diffHours < 0 || diffHours <= est + 2) {
     return URGENCY_BUCKETS.OVERDUE;
   }
-
-  const sameDay =
-    deadlineDate.getFullYear() === now.getFullYear() &&
-    deadlineDate.getMonth() === now.getMonth() &&
-    deadlineDate.getDate() === now.getDate();
-
-  if (sameDay || diffHours <= 24) {
+  if (diffHours <= 24) {
     return URGENCY_BUCKETS.TODAY;
   }
   if (diffHours <= 24 * 7) {

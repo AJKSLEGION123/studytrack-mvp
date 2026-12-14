@@ -1,6 +1,6 @@
 import { useState } from "react";
 import {
-  BUCKET_META,
+  BUCKET_TITLES,
   classifyTaskUrgency,
   formatDateRu,
   formatDeadlineCountdown,
@@ -16,7 +16,7 @@ export function TaskDetailModal({ task, onEdit, onDelete, onToggleDone, onClose 
   return (
     <Modal
       title={task.title}
-      kicker={`${task.subject} · ${BUCKET_META[bucket].title}`}
+      kicker={`${task.subject} · ${BUCKET_TITLES[bucket]}`}
       onClose={onClose}
     >
       <div style={{ display: "grid", gap: 10, fontSize: 14, marginBottom: 18 }}>

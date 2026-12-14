@@ -30,10 +30,9 @@ export function useTasks() {
     const item = {
       id: `st-${Date.now()}`,
       ...normalizeTaskPayload(payload),
-      status: payload.status || TASK_STATUS.TODO,
+      status: TASK_STATUS.TODO,
     };
     setTasks((prev) => [item, ...prev]);
-    return item;
   }
 
   function updateTask(id, payload) {

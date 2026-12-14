@@ -1,5 +1,5 @@
 import {
-  BUCKET_META,
+  BUCKET_TITLES,
   formatDateRu,
   formatDeadlineCountdown,
   TASK_STATUS,
@@ -77,13 +77,12 @@ export function TaskList({
       {BUCKET_ORDER.map((bucket) => {
         const items = groups[bucket];
         if (!items.length) return null;
-        const meta = BUCKET_META[bucket];
         const isUrgent = bucket === URGENCY_BUCKETS.OVERDUE;
 
         return (
           <section key={bucket} className="group-block">
             <h2 className={`group-title ${isUrgent ? "urgent" : ""}`}>
-              {meta.title} · {items.length}
+              {BUCKET_TITLES[bucket]} · {items.length}
             </h2>
 
             {items.map((task) => {
