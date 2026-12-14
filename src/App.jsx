@@ -10,6 +10,8 @@ import { TaskList } from "./components/TaskList.jsx";
 import { TaskFormModal } from "./components/TaskFormModal.jsx";
 import { TaskDetailModal } from "./components/TaskDetailModal.jsx";
 import { TelegramModal } from "./components/TelegramModal.jsx";
+import { SyncModal } from "./components/SyncModal.jsx";
+import { SyncStatus } from "./components/SyncStatus.jsx";
 import { SubjectsView } from "./components/SubjectsView.jsx";
 import { StatusOptions } from "./components/StatusOptions.jsx";
 
@@ -18,6 +20,9 @@ export function App() {
     tasks,
     telegram,
     setTelegram,
+    syncCode,
+    setSyncCode,
+    sync,
     addTask,
     updateTask,
     setStatus,
@@ -36,6 +41,7 @@ export function App() {
   const [showCreate, setShowCreate] = useState(false);
   const [detailTask, setDetailTask] = useState(null);
   const [showTg, setShowTg] = useState(false);
+  const [showSync, setShowSync] = useState(false);
 
   const now = useNow();
   const stats = useMemo(() => computeStats(tasks, now), [tasks, now]);
@@ -85,6 +91,12 @@ export function App() {
               <p className="page-sub">
                 Всего задач: {stats.total} · В работе: {stats.inProgress} · Срочных: {urgentCount}
               </p>
+              <div className="sync-row">
+                <SyncStatus sync={sync} />
+                <button type="button" className="link-btn" onClick={() => setShowSync(true)}>
+                  Синхронизация
+                </button>
+              </div>
             </div>
             <div className="header-actions">
               <button type="button" className="btn btn-secondary" onClick={handleResetDemo}>
@@ -210,6 +222,18 @@ export function App() {
           telegram={telegram}
           onSave={setTelegram}
           onClose={() => setShowTg(false)}
+        />
+      )}
+
+      {showSync && (
+        <SyncModal
+          syncCode={syncCode}
+          sync={sync}
+          onChangeCode={(code) => {
+            setSyncCode(code);
+            resetFilters();
+          }}
+          onClose={() => setShowSync(false)}
         />
       )}
     </div>
