@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeTaskPayload, validateTaskInput } from "../src/domain/validation.js";
+import { normalizeTaskPayload, validateTaskInput, validateTelegramHandle } from "../src/domain/validation.js";
 
 test("validateTaskInput rejects empty fields, bad hours, and invalid URLs", () => {
   const res = validateTaskInput({
@@ -49,4 +49,12 @@ test("normalizeTaskPayload trims strings and casts numeric/boolean fields", () =
   assert.equal(normalized.url, "https://github.com/AJKSLEGION123");
   assert.equal(normalized.notes, "Проверить автотесты");
   assert.equal(normalized.remindInTg, true);
+});
+
+test("validateTelegramHandle follows Telegram username rules", () => {
+  assert.equal(validateTelegramHandle("@pavel_student"), "");
+  assert.equal(validateTelegramHandle("  @Study_Track2  "), "");
+  for (const bad of ["@abc", "@@@@", "@a b", "@my valid handle", "pavel_student", "@" + "x".repeat(33), ""]) {
+    assert.ok(validateTelegramHandle(bad), bad);
+  }
 });

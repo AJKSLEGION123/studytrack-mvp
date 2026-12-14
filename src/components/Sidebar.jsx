@@ -36,16 +36,16 @@ export function Sidebar({ activeView, onNavigate, urgentCount, telegram, onOpenT
           <div className="tg-status">
             <BellIcon size={15} />
             <span>
-              {telegram.connected ? `TG: ${telegram.handle}` : "Telegram не подключён"}
+              {telegram.connected ? `TG: ${telegram.handle}` : "Telegram не указан"}
             </span>
           </div>
           <div style={{ color: "var(--text-muted)", marginBottom: 6 }}>
             {telegram.connected
               ? `Напоминание за ${telegram.leadHours} ч до сдачи`
-              : "Получайте алерты о дедлайнах в Telegram"}
+              : "Укажите @username и время напоминаний"}
           </div>
           <button type="button" className="tg-link" onClick={onOpenTelegram}>
-            {telegram.connected ? "Настроить алерты" : "Подключить бота"}
+            {telegram.connected ? "Изменить настройки" : "Настроить напоминания"}
           </button>
         </div>
 

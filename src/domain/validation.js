@@ -1,6 +1,7 @@
 import { TASK_STATUS } from "./planner.js";
 
 const KNOWN_STATUSES = Object.values(TASK_STATUS);
+const TELEGRAM_HANDLE = /^@[A-Za-z0-9_]{5,32}$/;
 
 /**
  * Validates task form inputs and returns field-level Russian error messages.
@@ -67,6 +68,12 @@ export function normalizeTaskPayload(payload) {
     notes: (payload.notes || "").trim(),
     remindInTg: Boolean(payload.remindInTg),
   };
+}
+
+export function validateTelegramHandle(handle) {
+  return TELEGRAM_HANDLE.test((handle || "").trim())
+    ? ""
+    : "Укажите username в формате @username: 5–32 латинские буквы, цифры или _.";
 }
 
 export function isStoredTask(task) {

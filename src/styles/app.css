@@ -519,6 +519,12 @@
   font-size: 20px;
 }
 
+.modal-note {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
 .icon-close {
   border: none;
   background: var(--bg);

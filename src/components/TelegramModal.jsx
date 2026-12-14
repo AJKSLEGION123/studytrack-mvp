@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { validateTelegramHandle } from "../domain/validation.js";
 import { Modal } from "./Modal.jsx";
 
 export function TelegramModal({ telegram, onSave, onClose }) {
@@ -9,8 +10,9 @@ export function TelegramModal({ telegram, onSave, onClose }) {
   function handleConnect(e) {
     e.preventDefault();
     const clean = handle.trim();
-    if (!clean.startsWith("@") || clean.length < 4) {
-      setErr("Укажите Telegram username в формате @username");
+    const error = validateTelegramHandle(clean);
+    if (error) {
+      setErr(error);
       return;
     }
     onSave({ connected: true, handle: clean, leadHours: Number(leadHours) });
@@ -18,7 +20,10 @@ export function TelegramModal({ telegram, onSave, onClose }) {
   }
 
   return (
-    <Modal title="Настройка уведомлений Telegram" onClose={onClose}>
+    <Modal title="Напоминания в Telegram" onClose={onClose}>
+      <p className="modal-note">
+        В MVP настройки сохраняются в браузере. Отправка напоминаний ботом — следующий этап проекта.
+      </p>
       <form onSubmit={handleConnect}>
         <div className="form-group">
           <label htmlFor="tg-handle">Ваш Telegram @username</label>
