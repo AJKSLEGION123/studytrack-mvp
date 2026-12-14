@@ -96,7 +96,7 @@ export function TaskList({
                 >
                   <button
                     type="button"
-                    aria-label={isDone ? "Вернуть в работу" : "Отметить сданным"}
+                    aria-label={isDone ? "Вернуть к выполнению" : "Отметить сданным"}
                     className={`check-btn ${isDone ? "checked" : ""}`}
                     onClick={() => onToggleDone(task.id)}
                   >

@@ -58,7 +58,7 @@ export function TaskDetailModal({ task, now, onEdit, onDelete, onToggleDone, onC
               onClose();
             }}
           >
-            {task.status === TASK_STATUS.DONE ? "Вернуть в работу" : "Отметить сданным"}
+            {task.status === TASK_STATUS.DONE ? "Вернуть к выполнению" : "Отметить сданным"}
           </button>
           <button type="button" className="btn btn-secondary" onClick={() => onEdit(task)}>
             Редактировать
