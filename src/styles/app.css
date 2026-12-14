@@ -78,7 +78,7 @@
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--terra-soft);
-  color: var(--terra);
+  color: var(--terra-text);
 }
 
 .sidebar-footer {
@@ -214,11 +214,11 @@
 
 .btn-danger {
   background: var(--terra-soft);
-  color: var(--terra);
+  color: var(--terra-text);
 }
 
 .btn-danger:hover {
-  background: var(--terra);
+  background: var(--terra-hover);
   color: #fff;
 }
 
@@ -357,7 +357,7 @@
 }
 
 .group-title.urgent {
-  color: var(--terra);
+  color: var(--terra-text);
 }
 
 .task-card {
@@ -445,7 +445,7 @@
 
 .pill-overdue {
   background: var(--terra-soft);
-  color: var(--terra);
+  color: var(--terra-text);
 }
 
 .pill-today {
@@ -565,7 +565,7 @@
 }
 
 .err-text {
-  color: var(--terra);
+  color: var(--terra-text);
   font-size: 12px;
   margin-top: 4px;
   font-weight: 500;

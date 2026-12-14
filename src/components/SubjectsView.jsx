@@ -53,7 +53,7 @@ export function SubjectsView({ tasks, now, onSelectSubject }) {
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "var(--text-muted)" }}>
               <span>Осталось: ~{info.hoursLeft.toFixed(1)} ч</span>
               {info.urgent > 0 && (
-                <span style={{ color: "var(--terra)", fontWeight: 600 }}>Срочных: {info.urgent}</span>
+                <span style={{ color: "var(--terra-text)", fontWeight: 600 }}>Срочных: {info.urgent}</span>
               )}
             </div>
           </div>
