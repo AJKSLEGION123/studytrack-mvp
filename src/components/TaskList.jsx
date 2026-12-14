@@ -39,6 +39,7 @@ function EmptyState({ title, text, actionLabel, actionClass, onAction }) {
 
 export function TaskList({
   groups,
+  now,
   hasTasks,
   onToggleDone,
   onStatusChange,
@@ -130,7 +131,7 @@ export function TaskList({
                   </select>
 
                   <span className={`pill ${badgeClass(task.bucket)}`}>
-                    {isDone ? "Сдано" : formatDeadlineCountdown(task.deadline)}
+                    {isDone ? "Сдано" : formatDeadlineCountdown(task.deadline, now)}
                   </span>
                 </div>
               );

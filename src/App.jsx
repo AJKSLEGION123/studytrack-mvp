@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { computeStats, filterAndGroupTasks } from "./domain/planner.js";
 import { getSubjectColor } from "./data/demoTasks.js";
 import { useTasks } from "./hooks/useTasks.js";
+import { useNow } from "./hooks/useNow.js";
 import { PlusIcon, SearchIcon } from "./components/Icons.jsx";
 import { Sidebar } from "./components/Sidebar.jsx";
 import { StatsStrip } from "./components/StatsStrip.jsx";
@@ -36,7 +37,8 @@ export function App() {
   const [detailTask, setDetailTask] = useState(null);
   const [showTg, setShowTg] = useState(false);
 
-  const stats = useMemo(() => computeStats(tasks), [tasks]);
+  const now = useNow();
+  const stats = useMemo(() => computeStats(tasks, now), [tasks, now]);
   const urgentCount = stats.overdue + stats.today;
   const subjects = useMemo(() => [...new Set(tasks.map((t) => t.subject))], [tasks]);
   const activeSubject = subjects.includes(subjectFilter) ? subjectFilter : "ALL";
@@ -48,8 +50,8 @@ export function App() {
         status: statusFilter,
         urgency: urgencyFilter,
         query,
-      }),
-    [tasks, activeSubject, statusFilter, urgencyFilter, query]
+      }, now),
+    [tasks, activeSubject, statusFilter, urgencyFilter, query, now]
   );
 
   function resetFilters() {
@@ -148,6 +150,7 @@ export function App() {
 
               <TaskList
                 groups={groups}
+                now={now}
                 hasTasks={tasks.length > 0}
                 onToggleDone={toggleDone}
                 onStatusChange={setStatus}
@@ -159,6 +162,7 @@ export function App() {
           ) : (
             <SubjectsView
               tasks={tasks}
+              now={now}
               onSelectSubject={(subj) => {
                 setSubjectFilter(subj);
                 setView("tasks");
@@ -190,6 +194,7 @@ export function App() {
       {detailTask && (
         <TaskDetailModal
           task={tasks.find((t) => t.id === detailTask.id) || detailTask}
+          now={now}
           onClose={() => setDetailTask(null)}
           onEdit={(t) => {
             setDetailTask(null);

@@ -9,9 +9,9 @@ import {
 } from "../domain/planner.js";
 import { Modal } from "./Modal.jsx";
 
-export function TaskDetailModal({ task, onEdit, onDelete, onToggleDone, onClose }) {
+export function TaskDetailModal({ task, now, onEdit, onDelete, onToggleDone, onClose }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const bucket = classifyTaskUrgency(task);
+  const bucket = classifyTaskUrgency(task, now);
 
   return (
     <Modal
@@ -21,7 +21,7 @@ export function TaskDetailModal({ task, onEdit, onDelete, onToggleDone, onClose 
     >
       <div style={{ display: "grid", gap: 10, fontSize: 14, marginBottom: 18 }}>
         <div>
-          <strong>Дедлайн:</strong> {formatDateRu(task.deadline)} ({formatDeadlineCountdown(task.deadline)})
+          <strong>Дедлайн:</strong> {formatDateRu(task.deadline)} ({formatDeadlineCountdown(task.deadline, now)})
         </div>
         <div>
           <strong>Оценка времени:</strong> ~{task.estimatedHours} ч

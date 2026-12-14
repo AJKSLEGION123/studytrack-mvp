@@ -2,7 +2,7 @@ import { classifyTaskUrgency, TASK_STATUS, URGENCY_BUCKETS } from "../domain/pla
 import { getSubjectColor } from "../data/demoTasks.js";
 import { onActivateKey } from "../utils/keyboard.js";
 
-export function SubjectsView({ tasks, onSelectSubject }) {
+export function SubjectsView({ tasks, now, onSelectSubject }) {
   const bySubject = {};
   for (const t of tasks) {
     if (!bySubject[t.subject]) {
@@ -14,7 +14,7 @@ export function SubjectsView({ tasks, onSelectSubject }) {
       row.done += 1;
     } else {
       row.hoursLeft += Number(t.estimatedHours) || 0;
-      const b = classifyTaskUrgency(t);
+      const b = classifyTaskUrgency(t, now);
       if (b === URGENCY_BUCKETS.OVERDUE || b === URGENCY_BUCKETS.TODAY) {
         row.urgent += 1;
       }
