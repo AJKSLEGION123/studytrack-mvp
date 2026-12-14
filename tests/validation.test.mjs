@@ -19,6 +19,18 @@ test("validateTaskInput rejects empty fields, bad hours, and invalid URLs", () =
   assert.ok(res.errors.url);
 });
 
+test("validateTaskInput rejects a URL longer than 2048 characters", () => {
+  const res = validateTaskInput({
+    title: "Сдать проект",
+    subject: "Vibe Coding",
+    deadline: "2026-12-10T18:00",
+    estimatedHours: 2,
+    url: `https://mystat.itstep.org/${"a".repeat(2048)}`,
+  });
+
+  assert.equal(res.errors.url, "Ссылка не длиннее 2048 символов.");
+});
+
 test("validateTaskInput accepts valid complete task payload", () => {
   const res = validateTaskInput({
     title: "Сдать проект в MyStat",

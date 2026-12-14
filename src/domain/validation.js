@@ -6,6 +6,7 @@ const DEADLINE_FORMAT = /^(\d{4})-(\d{2})-(\d{2})T\d{2}:\d{2}(:\d{2})?$/;
 const MIN_DEADLINE_YEAR = 2024;
 const MAX_DEADLINE_YEAR = 2035;
 const MAX_NOTES_LENGTH = 1000;
+const MAX_URL_LENGTH = 2048;
 
 function parseDeadline(value) {
   const match = DEADLINE_FORMAT.exec(value);
@@ -57,7 +58,9 @@ export function validateTaskInput(input) {
     errors.estimatedHours = "Оценка трудозатрат должна быть от 0.5 до 100 часов.";
   }
 
-  if (url) {
+  if (url.length > MAX_URL_LENGTH) {
+    errors.url = `Ссылка не длиннее ${MAX_URL_LENGTH} символов.`;
+  } else if (url) {
     try {
       const parsedUrl = new URL(url);
       if (!["http:", "https:"].includes(parsedUrl.protocol)) {
