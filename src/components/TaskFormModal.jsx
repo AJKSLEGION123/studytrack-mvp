@@ -112,7 +112,7 @@ export function TaskFormModal({ initialTask, onSave, onClose }) {
           />
         </div>
 
-        <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: 14 }}>
+        <label className="checkbox-row">
           <input
             type="checkbox"
             checked={form.remindInTg}

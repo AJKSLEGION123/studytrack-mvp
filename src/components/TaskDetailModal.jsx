@@ -19,7 +19,7 @@ export function TaskDetailModal({ task, now, onEdit, onDelete, onToggleDone, onC
       kicker={`${task.subject} · ${BUCKET_TITLES[bucket]}`}
       onClose={onClose}
     >
-      <div style={{ display: "grid", gap: 10, fontSize: 14, marginBottom: 18 }}>
+      <div className="detail-list">
         <div>
           <strong>Дедлайн:</strong> {formatDateRu(task.deadline)} ({formatDeadlineCountdown(task.deadline, now)})
         </div>
@@ -41,9 +41,9 @@ export function TaskDetailModal({ task, now, onEdit, onDelete, onToggleDone, onC
           </div>
         )}
         {task.notes && (
-          <div style={{ background: "var(--bg)", padding: 12, borderRadius: 10 }}>
+          <div className="detail-notes">
             <strong>Заметка:</strong>
-            <div style={{ marginTop: 4 }}>{task.notes}</div>
+            <div className="detail-notes-text">{task.notes}</div>
           </div>
         )}
       </div>

@@ -22,38 +22,37 @@ export function SubjectsView({ tasks, now, onSelectSubject }) {
   }
 
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 14 }}>
+    <div className="subjects-grid">
       {Object.entries(bySubject).map(([subject, info]) => {
         const color = getSubjectColor(subject);
         const progress = Math.round((info.done / info.total) * 100);
         return (
           <div
             key={subject}
-            className="task-card"
-            style={{ flexDirection: "column", alignItems: "stretch", cursor: "pointer" }}
+            className="task-card subject-card"
             role="button"
             tabIndex={0}
             onClick={() => onSelectSubject(subject)}
             onKeyDown={onActivateKey(() => onSelectSubject(subject))}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontWeight: 700 }}>
+            <div className="subject-head">
+              <span className="subject-name">
                 <span className="dot" style={{ background: color }} />
                 {subject}
               </span>
-              <span style={{ fontSize: 13, color: "var(--text-muted)" }}>
+              <span className="subject-count">
                 {info.done}/{info.total} сдано
               </span>
             </div>
 
-            <div style={{ height: 8, background: "var(--bg)", borderRadius: 99, overflow: "hidden" }}>
-              <div style={{ width: `${progress}%`, height: "100%", background: color }} />
+            <div className="progress-track">
+              <div className="progress-fill" style={{ width: `${progress}%`, background: color }} />
             </div>
 
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "var(--text-muted)" }}>
+            <div className="subject-foot">
               <span>Осталось: ~{info.hoursLeft.toFixed(1)} ч</span>
               {info.urgent > 0 && (
-                <span style={{ color: "var(--terra-text)", fontWeight: 600 }}>Срочных: {info.urgent}</span>
+                <span className="subject-urgent">Срочных: {info.urgent}</span>
               )}
             </div>
           </div>

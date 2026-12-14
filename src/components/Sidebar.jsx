@@ -39,7 +39,7 @@ export function Sidebar({ activeView, onNavigate, urgentCount, telegram, onOpenT
               {telegram.connected ? `TG: ${telegram.handle}` : "Telegram не указан"}
             </span>
           </div>
-          <div style={{ color: "var(--text-muted)", marginBottom: 6 }}>
+          <div className="tg-hint">
             {telegram.connected
               ? `Напоминание за ${telegram.leadHours} ч до сдачи`
               : "Укажите @username и время напоминаний"}
@@ -52,8 +52,8 @@ export function Sidebar({ activeView, onNavigate, urgentCount, telegram, onOpenT
         <div className="user-pill">
           <div className="avatar">ПТ</div>
           <div>
-            <div style={{ fontWeight: 600, fontSize: 13 }}>Тё Павел</div>
-            <div style={{ fontSize: 12, color: "var(--text-muted)" }}>ITSTEP · MVP Sprint</div>
+            <div className="user-name">Тё Павел</div>
+            <div className="user-sub">ITSTEP · MVP Sprint</div>
           </div>
         </div>
       </div>

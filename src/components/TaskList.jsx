@@ -112,7 +112,7 @@ export function TaskList({
                   >
                     <div className="task-name">{task.title}</div>
                     <div className="task-meta">
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                      <span className="task-subject">
                         <span className="dot" style={{ background: subjColor }} />
                         {task.subject}
                       </span>
