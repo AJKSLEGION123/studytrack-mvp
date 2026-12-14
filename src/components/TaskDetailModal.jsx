@@ -57,8 +57,8 @@ export function TaskDetailModal({ task, onEdit, onDelete, onStatusChange, onClos
           )}
         </div>
 
-        <div className="modal-actions" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
-          <div style={{ display: "flex", gap: 8 }}>
+        <div className="modal-actions modal-actions-split">
+          <div className="modal-actions-group">
             <button
               type="button"
               className="btn btn-primary"

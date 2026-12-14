@@ -326,6 +326,8 @@
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .chip.active {
@@ -369,6 +371,7 @@
   margin-bottom: 8px;
   box-shadow: var(--shadow-sm);
   transition: border-color 0.15s ease;
+  overflow-wrap: anywhere;
 }
 
 .task-card:hover {
@@ -482,12 +485,14 @@
   box-shadow: var(--shadow-md);
   max-height: 92vh;
   overflow-y: auto;
+  overflow-wrap: anywhere;
 }
 
 .modal-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   margin-bottom: 18px;
 }
 
@@ -505,6 +510,7 @@
   cursor: pointer;
   display: grid;
   place-items: center;
+  flex-shrink: 0;
 }
 
 .form-group {
@@ -553,6 +559,16 @@
   gap: 10px;
   justify-content: flex-end;
   margin-top: 20px;
+}
+
+.modal-actions-split {
+  justify-content: space-between;
+}
+
+.modal-actions-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .empty-box {
