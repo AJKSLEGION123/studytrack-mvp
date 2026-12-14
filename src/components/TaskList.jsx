@@ -24,22 +24,50 @@ function badgeClass(bucket) {
   return "pill-week";
 }
 
-export function TaskList({ groups, onToggleDone, onStatusChange, onOpenDetail, onResetFilters }) {
+function EmptyState({ title, text, actionLabel, actionClass, onAction }) {
+  return (
+    <div className="empty-box">
+      <div className="empty-title">{title}</div>
+      <div className="empty-text">{text}</div>
+      <button type="button" className={`btn ${actionClass}`} onClick={onAction}>
+        {actionLabel}
+      </button>
+    </div>
+  );
+}
+
+export function TaskList({
+  groups,
+  hasTasks,
+  onToggleDone,
+  onStatusChange,
+  onOpenDetail,
+  onResetFilters,
+  onCreate,
+}) {
   const totalShown = BUCKET_ORDER.reduce((acc, k) => acc + groups[k].length, 0);
+
+  if (!hasTasks) {
+    return (
+      <EmptyState
+        title="Задач пока нет"
+        text="Добавьте первое учебное задание, и StudyTrack сам рассчитает его срочность."
+        actionLabel="Добавить задание"
+        actionClass="btn-primary"
+        onAction={onCreate}
+      />
+    );
+  }
 
   if (totalShown === 0) {
     return (
-      <div className="empty-box">
-        <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 6, color: "var(--text)" }}>
-          По выбранным фильтрам задач нет
-        </div>
-        <div style={{ marginBottom: 14 }}>
-          Попробуйте сбросить фильтры или добавьте новое учебное задание.
-        </div>
-        <button type="button" className="btn btn-secondary" onClick={onResetFilters}>
-          Сбросить фильтры
-        </button>
-      </div>
+      <EmptyState
+        title="По выбранным фильтрам задач нет"
+        text="Попробуйте сбросить фильтры или добавьте новое учебное задание."
+        actionLabel="Сбросить фильтры"
+        actionClass="btn-secondary"
+        onAction={onResetFilters}
+      />
     );
   }
 

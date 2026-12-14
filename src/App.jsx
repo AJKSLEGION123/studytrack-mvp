@@ -144,10 +144,12 @@ export function App() {
 
               <TaskList
                 groups={groups}
+                hasTasks={tasks.length > 0}
                 onToggleDone={toggleDone}
                 onStatusChange={setStatus}
                 onOpenDetail={setDetailTask}
                 onResetFilters={resetFilters}
+                onCreate={() => setShowCreate(true)}
               />
             </>
           ) : (
