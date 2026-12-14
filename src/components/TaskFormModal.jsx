@@ -17,6 +17,11 @@ export function TaskFormModal({ initialTask, onSave, onClose }) {
   });
   const [errors, setErrors] = useState({});
 
+  function updateField(name, value) {
+    setForm((prev) => ({ ...prev, [name]: value }));
+    setErrors((prev) => ({ ...prev, [name]: undefined }));
+  }
+
   function handleSubmit(e) {
     e.preventDefault();
     const res = validateTaskInput(form);
@@ -37,7 +42,7 @@ export function TaskFormModal({ initialTask, onSave, onClose }) {
             className={errors.title ? "err" : ""}
             placeholder="Например: Практическая работа №2"
             value={form.title}
-            onChange={(e) => setForm({ ...form, title: e.target.value })}
+            onChange={(e) => updateField("title", e.target.value)}
           />
           {errors.title && <div className="err-text">{errors.title}</div>}
         </div>
@@ -49,7 +54,7 @@ export function TaskFormModal({ initialTask, onSave, onClose }) {
             list="subjects-list"
             className={errors.subject ? "err" : ""}
             value={form.subject}
-            onChange={(e) => setForm({ ...form, subject: e.target.value })}
+            onChange={(e) => updateField("subject", e.target.value)}
           />
           <datalist id="subjects-list">
             {KNOWN_SUBJECTS.map((s) => (
@@ -67,7 +72,7 @@ export function TaskFormModal({ initialTask, onSave, onClose }) {
               type="datetime-local"
               className={errors.deadline ? "err" : ""}
               value={form.deadline}
-              onChange={(e) => setForm({ ...form, deadline: e.target.value })}
+              onChange={(e) => updateField("deadline", e.target.value)}
             />
             {errors.deadline && <div className="err-text">{errors.deadline}</div>}
           </div>
@@ -82,7 +87,7 @@ export function TaskFormModal({ initialTask, onSave, onClose }) {
               max="100"
               className={errors.estimatedHours ? "err" : ""}
               value={form.estimatedHours}
-              onChange={(e) => setForm({ ...form, estimatedHours: e.target.value })}
+              onChange={(e) => updateField("estimatedHours", e.target.value)}
             />
             {errors.estimatedHours && <div className="err-text">{errors.estimatedHours}</div>}
           </div>
@@ -96,7 +101,7 @@ export function TaskFormModal({ initialTask, onSave, onClose }) {
             className={errors.url ? "err" : ""}
             placeholder="https://mystat.itstep.org/homework"
             value={form.url}
-            onChange={(e) => setForm({ ...form, url: e.target.value })}
+            onChange={(e) => updateField("url", e.target.value)}
           />
           {errors.url && <div className="err-text">{errors.url}</div>}
         </div>
@@ -106,17 +111,19 @@ export function TaskFormModal({ initialTask, onSave, onClose }) {
           <textarea
             id="f-notes"
             rows={3}
+            className={errors.notes ? "err" : ""}
             placeholder="Формат файлов, требования преподавателя..."
             value={form.notes}
-            onChange={(e) => setForm({ ...form, notes: e.target.value })}
+            onChange={(e) => updateField("notes", e.target.value)}
           />
+          {errors.notes && <div className="err-text">{errors.notes}</div>}
         </div>
 
         <label className="checkbox-row">
           <input
             type="checkbox"
             checked={form.remindInTg}
-            onChange={(e) => setForm({ ...form, remindInTg: e.target.checked })}
+            onChange={(e) => updateField("remindInTg", e.target.checked)}
           />
           Напомнить в Telegram перед дедлайном
         </label>

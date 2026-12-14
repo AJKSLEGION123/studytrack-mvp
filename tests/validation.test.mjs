@@ -58,3 +58,16 @@ test("validateTelegramHandle follows Telegram username rules", () => {
     assert.ok(validateTelegramHandle(bad), bad);
   }
 });
+
+test("validateTaskInput rejects malformed or impossible deadlines and long notes", () => {
+  const base = { title: "Лабораторная", subject: "Базы данных", estimatedHours: 2 };
+  const deadlineError = (deadline) => validateTaskInput({ ...base, deadline }).errors.deadline;
+
+  assert.equal(deadlineError("2026-12-10T18:00"), undefined);
+  for (const bad of ["2026", "12/25/2026", "2026-02-31T10:00", "2026-13-01T10:00", "завтра"]) {
+    assert.equal(deadlineError(bad), "Неверный формат даты дедлайна.", bad);
+  }
+  assert.match(deadlineError("2040-01-01T10:00"), /реальный год/);
+  assert.ok(validateTaskInput({ ...base, deadline: "2026-12-10T18:00", notes: "N".repeat(1001) }).errors.notes);
+  assert.equal(validateTaskInput({ ...base, deadline: "2026-12-10T18:00", notes: "N".repeat(1000) }).errors.notes, undefined);
+});

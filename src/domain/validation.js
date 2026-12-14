@@ -2,6 +2,21 @@ import { TASK_STATUS } from "./planner.js";
 
 const KNOWN_STATUSES = Object.values(TASK_STATUS);
 const TELEGRAM_HANDLE = /^@[A-Za-z0-9_]{5,32}$/;
+const DEADLINE_FORMAT = /^(\d{4})-(\d{2})-(\d{2})T\d{2}:\d{2}(:\d{2})?$/;
+const MIN_DEADLINE_YEAR = 2024;
+const MAX_DEADLINE_YEAR = 2035;
+const MAX_NOTES_LENGTH = 1000;
+
+function parseDeadline(value) {
+  const match = DEADLINE_FORMAT.exec(value);
+  if (!match) return null;
+  const parsed = new Date(value);
+  const isSameDay =
+    parsed.getFullYear() === Number(match[1]) &&
+    parsed.getMonth() + 1 === Number(match[2]) &&
+    parsed.getDate() === Number(match[3]);
+  return isSameDay ? parsed : null;
+}
 
 /**
  * Validates task form inputs and returns field-level Russian error messages.
@@ -12,6 +27,7 @@ export function validateTaskInput(input) {
   const subject = (input.subject || "").trim();
   const deadline = (input.deadline || "").trim();
   const url = (input.url || "").trim();
+  const notes = (input.notes || "").trim();
   const hours = Number(input.estimatedHours);
 
   if (!title) {
@@ -29,11 +45,11 @@ export function validateTaskInput(input) {
   if (!deadline) {
     errors.deadline = "Выберите дату и время дедлайна.";
   } else {
-    const parsed = new Date(deadline);
-    if (Number.isNaN(parsed.getTime())) {
+    const parsed = parseDeadline(deadline);
+    if (!parsed) {
       errors.deadline = "Неверный формат даты дедлайна.";
-    } else if (parsed.getFullYear() < 2024 || parsed.getFullYear() > 2035) {
-      errors.deadline = "Укажите реальный год дедлайна (2024–2035).";
+    } else if (parsed.getFullYear() < MIN_DEADLINE_YEAR || parsed.getFullYear() > MAX_DEADLINE_YEAR) {
+      errors.deadline = `Укажите реальный год дедлайна (${MIN_DEADLINE_YEAR}–${MAX_DEADLINE_YEAR}).`;
     }
   }
 
@@ -50,6 +66,10 @@ export function validateTaskInput(input) {
     } catch {
       errors.url = "Некорректный формат ссылки (пример: https://mystat.itstep.org).";
     }
+  }
+
+  if (notes.length > MAX_NOTES_LENGTH) {
+    errors.notes = `Заметка не длиннее ${MAX_NOTES_LENGTH} символов.`;
   }
 
   return {
