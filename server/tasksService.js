@@ -12,16 +12,19 @@ function reply(status, body) {
   return { status, body };
 }
 
-function hasOptionalString(task, field) {
-  return task[field] === undefined || typeof task[field] === "string";
+function hasOptionalType(task, field, type) {
+  return task[field] === undefined || typeof task[field] === type;
 }
 
 function findTaskError(task) {
   if (
     !isStoredTask(task) ||
+    task.id.length === 0 ||
     task.id.length > MAX_ID_LENGTH ||
-    !hasOptionalString(task, "url") ||
-    !hasOptionalString(task, "notes")
+    typeof task.estimatedHours !== "number" ||
+    !hasOptionalType(task, "url", "string") ||
+    !hasOptionalType(task, "notes", "string") ||
+    !hasOptionalType(task, "remindInTg", "boolean")
   ) {
     return "неверная структура задачи.";
   }
@@ -66,9 +69,11 @@ export async function saveTasks(storage, rawBody, now = new Date()) {
     return reply(400, { error: `Слишком много задач: не больше ${MAX_TASKS}.` });
   }
 
+  const ids = new Set();
   for (const [index, task] of body.tasks.entries()) {
-    const error = findTaskError(task);
+    const error = findTaskError(task) || (ids.has(task.id) ? "повторяющийся id." : "");
     if (error) return reply(400, { error: `Задача №${index + 1}: ${error}` });
+    ids.add(task.id);
   }
 
   const data = { tasks: body.tasks.map(toStoredTask), updatedAt: now.toISOString() };

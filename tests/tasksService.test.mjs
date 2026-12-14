@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadTasks, MAX_TASKS, saveTasks } from "../server/tasksService.js";
+import { loadTasks, MAX_BODY_BYTES, MAX_TASKS, saveTasks } from "../server/tasksService.js";
 
 const CODE = "ST-ABCD-EFGH-JKMN";
 const NOW = new Date("2026-12-14T10:00:00Z");
@@ -93,11 +93,30 @@ test("an invalid task item is rejected with the shared validation message", asyn
   const badDeadline = await put(storage, { code: CODE, tasks: [makeTask({ deadline: "2026-02-31T10:00" })] });
   assert.equal(badDeadline.body.error, "Задача №1: Неверный формат даты дедлайна.");
 
-  for (const broken of [null, "task", makeTask({ status: "LOST" }), makeTask({ id: 5 }), makeTask({ url: 5 }), makeTask({ id: "x".repeat(65) })]) {
+  const brokenTasks = [
+    null,
+    "task",
+    makeTask({ status: "LOST" }),
+    makeTask({ id: 5 }),
+    makeTask({ id: "" }),
+    makeTask({ url: 5 }),
+    makeTask({ id: "x".repeat(65) }),
+    makeTask({ estimatedHours: "5" }),
+    makeTask({ estimatedHours: true }),
+    makeTask({ remindInTg: "no" }),
+  ];
+  for (const broken of brokenTasks) {
     const res = await put(storage, { code: CODE, tasks: [broken] });
     assert.equal(res.status, 400);
     assert.equal(res.body.error, "Задача №1: неверная структура задачи.");
   }
+  assert.equal(storage.data.size, 0);
+});
+
+test("duplicate task ids are rejected", async () => {
+  const storage = createMemoryStorage();
+  const res = await put(storage, { code: CODE, tasks: [makeTask(), makeTask({ title: "Другая задача" })] });
+  assert.deepEqual(res, { status: 400, body: { error: "Задача №2: повторяющийся id." } });
   assert.equal(storage.data.size, 0);
 });
 
@@ -107,7 +126,7 @@ test("too many tasks and too large bodies are rejected", async () => {
   assert.equal(tooMany.status, 400);
   assert.match(tooMany.body.error, /не больше 500/);
 
-  const huge = await put(createMemoryStorage(), JSON.stringify({ code: CODE, tasks: [] }) + " ".repeat(1_000_001));
+  const huge = await put(createMemoryStorage(), JSON.stringify({ code: CODE, tasks: [] }) + " ".repeat(MAX_BODY_BYTES));
   assert.equal(huge.status, 400);
   assert.match(huge.body.error, /слишком большой/);
 });
