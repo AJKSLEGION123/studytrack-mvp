@@ -463,7 +463,8 @@
 }
 
 .task-card.done-card {
-  opacity: 0.72;
+  background: var(--surface-subtle);
+  box-shadow: none;
 }
 
 .check-btn {
@@ -504,6 +505,7 @@
 
 .task-card.done-card .task-name {
   text-decoration: line-through;
+  color: var(--text-muted);
 }
 
 .task-meta {
