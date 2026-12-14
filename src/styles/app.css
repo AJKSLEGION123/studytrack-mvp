@@ -488,6 +488,17 @@
   overflow-wrap: anywhere;
 }
 
+.modal-card:focus {
+  outline: none;
+}
+
+.modal-kicker {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--blue);
+  margin-bottom: 4px;
+}
+
 .modal-head {
   display: flex;
   justify-content: space-between;

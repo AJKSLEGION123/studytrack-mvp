@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CloseIcon } from "./Icons.jsx";
+import { Modal } from "./Modal.jsx";
 
 export function TelegramModal({ telegram, onSave, onClose }) {
   const [handle, setHandle] = useState(telegram.handle || "@pavel_student");
@@ -18,63 +18,54 @@ export function TelegramModal({ telegram, onSave, onClose }) {
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-head">
-          <h2>Настройка уведомлений Telegram</h2>
-          <button type="button" className="icon-close" onClick={onClose} aria-label="Закрыть">
-            <CloseIcon />
-          </button>
+    <Modal title="Настройка уведомлений Telegram" onClose={onClose}>
+      <form onSubmit={handleConnect}>
+        <div className="form-group">
+          <label htmlFor="tg-handle">Ваш Telegram @username</label>
+          <input
+            id="tg-handle"
+            className={err ? "err" : ""}
+            value={handle}
+            onChange={(e) => setHandle(e.target.value)}
+          />
+          {err && <div className="err-text">{err}</div>}
         </div>
 
-        <form onSubmit={handleConnect}>
-          <div className="form-group">
-            <label htmlFor="tg-handle">Ваш Telegram @username</label>
-            <input
-              id="tg-handle"
-              className={err ? "err" : ""}
-              value={handle}
-              onChange={(e) => setHandle(e.target.value)}
-            />
-            {err && <div className="err-text">{err}</div>}
-          </div>
+        <div className="form-group">
+          <label htmlFor="tg-hours">За сколько часов напоминать</label>
+          <select
+            id="tg-hours"
+            value={leadHours}
+            onChange={(e) => setLeadHours(Number(e.target.value))}
+          >
+            <option value={3}>За 3 часа</option>
+            <option value={12}>За 12 часов</option>
+            <option value={24}>За 24 часа</option>
+            <option value={48}>За 2 дня</option>
+          </select>
+        </div>
 
-          <div className="form-group">
-            <label htmlFor="tg-hours">За сколько часов напоминать</label>
-            <select
-              id="tg-hours"
-              value={leadHours}
-              onChange={(e) => setLeadHours(Number(e.target.value))}
+        <div className="modal-actions">
+          {telegram.connected && (
+            <button
+              type="button"
+              className="btn btn-danger"
+              onClick={() => {
+                onSave({ ...telegram, connected: false });
+                onClose();
+              }}
             >
-              <option value={3}>За 3 часа</option>
-              <option value={12}>За 12 часов</option>
-              <option value={24}>За 24 часа</option>
-              <option value={48}>За 2 дня</option>
-            </select>
-          </div>
-
-          <div className="modal-actions">
-            {telegram.connected && (
-              <button
-                type="button"
-                className="btn btn-danger"
-                onClick={() => {
-                  onSave({ ...telegram, connected: false });
-                  onClose();
-                }}
-              >
-                Отключить
-              </button>
-            )}
-            <button type="button" className="btn btn-secondary" onClick={onClose}>
-              Отмена
+              Отключить
             </button>
-            <button type="submit" className="btn btn-primary">
-              Сохранить настройки
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+          )}
+          <button type="button" className="btn btn-secondary" onClick={onClose}>
+            Отмена
+          </button>
+          <button type="submit" className="btn btn-primary">
+            Сохранить настройки
+          </button>
+        </div>
+      </form>
+    </Modal>
   );
 }
