@@ -126,6 +126,58 @@
   margin-bottom: 6px;
 }
 
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: var(--surface-subtle);
+}
+
+.theme-switch {
+  margin-left: auto;
+  width: 40px;
+  height: 22px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  flex-shrink: 0;
+  transition: background-color 0.2s ease;
+}
+
+.theme-knob {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--amber);
+  display: grid;
+  place-items: center;
+  transition: transform 0.2s ease;
+}
+
+.theme-toggle[aria-pressed="true"] .theme-switch {
+  background: var(--blue);
+}
+
+.theme-toggle[aria-pressed="true"] .theme-knob {
+  transform: translateX(18px);
+  background: var(--text-inverse);
+  color: var(--blue);
+}
+
 .user-pill {
   display: flex;
   align-items: center;
@@ -493,7 +545,7 @@
 
 .task-main:focus-visible,
 .subject-card:focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
   border-radius: 6px;
 }
@@ -750,6 +802,7 @@
   gap: 8px;
   cursor: pointer;
   font-size: 14px;
+  accent-color: var(--blue);
 }
 
 .modal-actions {

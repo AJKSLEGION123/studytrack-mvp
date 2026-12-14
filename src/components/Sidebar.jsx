@@ -1,4 +1,5 @@
 import { BellIcon, CheckSquareIcon } from "./Icons.jsx";
+import { ThemeToggle } from "./ThemeToggle.jsx";
 
 export function Sidebar({ activeView, onNavigate, urgentCount, telegram, onOpenTelegram }) {
   return (
@@ -32,6 +33,8 @@ export function Sidebar({ activeView, onNavigate, urgentCount, telegram, onOpenT
       </nav>
 
       <div className="sidebar-footer">
+        <ThemeToggle />
+
         <div className={`tg-widget ${telegram.connected ? "connected" : ""}`}>
           <div className="tg-status">
             <BellIcon size={15} />
