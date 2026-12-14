@@ -1,5 +1,6 @@
 import { classifyTaskUrgency, TASK_STATUS, URGENCY_BUCKETS } from "../domain/planner.js";
 import { getSubjectColor } from "../data/demoTasks.js";
+import { onActivateKey } from "../utils/keyboard.js";
 
 export function SubjectsView({ tasks, onSelectSubject }) {
   const bySubject = {};
@@ -30,7 +31,10 @@ export function SubjectsView({ tasks, onSelectSubject }) {
             key={subject}
             className="task-card"
             style={{ flexDirection: "column", alignItems: "stretch", cursor: "pointer" }}
+            role="button"
+            tabIndex={0}
             onClick={() => onSelectSubject(subject)}
+            onKeyDown={onActivateKey(() => onSelectSubject(subject))}
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontWeight: 700 }}>

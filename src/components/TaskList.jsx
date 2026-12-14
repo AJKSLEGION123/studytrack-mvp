@@ -8,6 +8,7 @@ import {
 import { getSubjectColor } from "../data/demoTasks.js";
 import { CheckIcon } from "./Icons.jsx";
 import { StatusOptions } from "./StatusOptions.jsx";
+import { onActivateKey } from "../utils/keyboard.js";
 
 const BUCKET_ORDER = [
   URGENCY_BUCKETS.OVERDUE,
@@ -102,7 +103,13 @@ export function TaskList({
                     {isDone && <CheckIcon size={14} />}
                   </button>
 
-                  <div className="task-main" onClick={() => onOpenDetail(task)}>
+                  <div
+                    className="task-main"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => onOpenDetail(task)}
+                    onKeyDown={onActivateKey(() => onOpenDetail(task))}
+                  >
                     <div className="task-name">{task.title}</div>
                     <div className="task-meta">
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
