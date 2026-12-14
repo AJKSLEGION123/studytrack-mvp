@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { fetchTasks, saveTasks } from "../api/tasksApi.js";
+import { fetchServerTasks, putServerTasks } from "../api/tasksApi.js";
 import { isStoredTask } from "../domain/validation.js";
 
 const SAVE_DELAY_MS = 600;
@@ -17,7 +17,7 @@ export function useServerSync(tasks, setTasks, syncCode) {
     let cancelled = false;
     setSync({ status: "loading", message: "" });
 
-    fetchTasks(syncCode)
+    fetchServerTasks(syncCode)
       .then((data) => {
         if (cancelled) return;
         if (data.updatedAt && Array.isArray(data.tasks)) {
@@ -53,7 +53,7 @@ export function useServerSync(tasks, setTasks, syncCode) {
 
     setSync({ status: "saving", message: "" });
     const timerId = setTimeout(() => {
-      saveTasks(syncCode, tasks)
+      putServerTasks(syncCode, tasks)
         .then(() => {
           savedJsonRef.current = json;
           setSync({ status: "saved", message: "" });

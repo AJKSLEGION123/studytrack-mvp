@@ -1,6 +1,6 @@
 const TIMEOUT_MS = 8000;
 
-export class ApiError extends Error {
+class ApiError extends Error {
   constructor(message, offline) {
     super(message);
     this.name = "ApiError";
@@ -32,11 +32,11 @@ async function requestJson(url, options = {}) {
   return data;
 }
 
-export function fetchTasks(code) {
+export function fetchServerTasks(code) {
   return requestJson(`/api/tasks?code=${encodeURIComponent(code)}`);
 }
 
-export function saveTasks(code, tasks) {
+export function putServerTasks(code, tasks) {
   return requestJson("/api/tasks", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
