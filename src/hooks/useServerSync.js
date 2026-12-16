@@ -114,10 +114,19 @@ export function useServerSync(tasks, setTasks, syncCode, setSyncCode) {
     if (syncStateRef.current.hasUnsentChanges) {
       if (loadedCode !== syncCode) return SWITCH_WITHOUT_SERVER;
       await savingRef.current;
+      const request = putServerTasks(syncCode, tasks);
+      const settled = request.then(
+        () => {},
+        () => {}
+      );
+      savingRef.current = settled;
       try {
-        await putServerTasks(syncCode, tasks);
+        await request;
       } catch (error) {
+        setSync(errorState(error));
         return `Изменения этого устройства не отправлены (${error.message.replace(/\.$/, "")}). Код не переключён — попробуйте ещё раз, когда будет связь.`;
+      } finally {
+        if (savingRef.current === settled) savingRef.current = null;
       }
     }
     updateSyncState(SYNCED_STATE);
