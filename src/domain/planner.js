@@ -38,7 +38,7 @@ export function classifyTaskUrgency(task, now = new Date()) {
   const diffHours = (deadlineDate.getTime() - now.getTime()) / 3600000;
   const est = Number(task.estimatedHours) || 1;
 
-  if (diffHours < 0 || diffHours <= est + 2) {
+  if (Number.isNaN(diffHours) || diffHours < 0 || diffHours <= est + 2) {
     return URGENCY_BUCKETS.OVERDUE;
   }
   if (diffHours <= 24) {
@@ -54,18 +54,19 @@ export function formatDeadlineCountdown(deadlineIso, now = new Date()) {
   const target = new Date(deadlineIso);
   const diffMs = target.getTime() - now.getTime();
   if (Number.isNaN(diffMs)) return "—";
-  const absHours = Math.round(Math.abs(diffMs) / 3600000);
+  const absHours = Math.floor(Math.abs(diffMs) / 3600000);
   const days = Math.floor(absHours / 24);
   const remHours = absHours % 24;
+  const amount = absHours < 24 ? `${absHours} ч.` : `${days} дн.${remHours === 0 ? "" : ` ${remHours} ч.`}`;
 
   if (diffMs < 0) {
-    if (days >= 1) return `просрочено на ${days} дн.`;
-    return `просрочено на ${Math.max(1, absHours)} ч.`;
+    return absHours < 1 ? "просрочено меньше чем на час" : `просрочено на ${amount}`;
   }
-  if (absHours < 1) return "меньше часа";
-  if (absHours < 24) return `через ${absHours} ч.`;
-  if (remHours === 0) return `через ${days} дн.`;
-  return `через ${days} дн. ${remHours} ч.`;
+  return absHours < 1 ? "меньше часа" : `через ${amount}`;
+}
+
+function searchable(text) {
+  return text.toLowerCase().replaceAll("ё", "е");
 }
 
 export function formatDateRu(deadlineIso) {
@@ -82,7 +83,7 @@ export function formatDateRu(deadlineIso) {
 
 export function filterAndGroupTasks(tasks, filters = {}, now = new Date()) {
   const { subject = "ALL", status = "ALL", urgency = "ALL", query = "" } = filters;
-  const q = query.trim().toLowerCase();
+  const q = searchable(query.trim());
 
   const enriched = tasks
     .map((t) => ({
@@ -94,7 +95,7 @@ export function filterAndGroupTasks(tasks, filters = {}, now = new Date()) {
       if (status !== "ALL" && t.status !== status) return false;
       if (urgency !== "ALL" && t.bucket !== urgency) return false;
       if (q) {
-        const hay = `${t.title} ${t.subject} ${t.notes || ""}`.toLowerCase();
+        const hay = searchable(`${t.title} ${t.subject} ${t.notes || ""}`);
         if (!hay.includes(q)) return false;
       }
       return true;
