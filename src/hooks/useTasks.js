@@ -9,7 +9,7 @@ import { useServerSync } from "./useServerSync.js";
 const STORAGE_KEY = "studytrack_mvp_tasks_v1";
 const TG_KEY = "studytrack_mvp_tg_v1";
 const SYNC_CODE_KEY = "studytrack_mvp_sync_code_v1";
-const DEFAULT_TG = { connected: false, handle: "@pavel_student", leadHours: 24 };
+const DEFAULT_TG = { connected: false, handle: "", leadHours: 24 };
 
 export function useTasks() {
   const [tasks, setTasks] = useState(() =>

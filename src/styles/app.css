@@ -870,6 +870,13 @@
 }
 
 @media (max-width: 600px) {
+  .header-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .header-actions .btn {
+    flex: 1 1 auto;
+  }
   .task-card {
     flex-wrap: wrap;
     row-gap: 10px;

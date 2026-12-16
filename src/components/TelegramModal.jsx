@@ -3,7 +3,7 @@ import { validateTelegramHandle } from "../domain/validation.js";
 import { Modal } from "./Modal.jsx";
 
 export function TelegramModal({ telegram, onSave, onClose }) {
-  const [handle, setHandle] = useState(telegram.handle);
+  const [handle, setHandle] = useState(telegram.connected ? telegram.handle : "");
   const [leadHours, setLeadHours] = useState(telegram.leadHours);
   const [err, setErr] = useState("");
 
@@ -30,6 +30,7 @@ export function TelegramModal({ telegram, onSave, onClose }) {
           <input
             id="tg-handle"
             className={err ? "err" : ""}
+            placeholder="@username"
             value={handle}
             onChange={(e) => setHandle(e.target.value)}
           />
