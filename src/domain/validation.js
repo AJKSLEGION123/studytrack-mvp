@@ -1,7 +1,8 @@
 import { TASK_STATUS } from "./planner.js";
 
 const KNOWN_STATUSES = Object.values(TASK_STATUS);
-const TELEGRAM_HANDLE = /^@[A-Za-z0-9_]{5,32}$/;
+// Telegram: 5–32 characters, starts with a letter, no "_" at the end and no "__" inside
+const TELEGRAM_HANDLE = /^@[A-Za-z](?!.*__)[A-Za-z0-9_]{3,30}[A-Za-z0-9]$/;
 const DEADLINE_FORMAT = /^(\d{4})-(\d{2})-(\d{2})T\d{2}:\d{2}(:\d{2})?$/;
 const MIN_DEADLINE_YEAR = 2024;
 const MAX_DEADLINE_YEAR = 2035;
@@ -96,7 +97,7 @@ export function normalizeTaskPayload(payload) {
 export function validateTelegramHandle(handle) {
   return TELEGRAM_HANDLE.test((handle || "").trim())
     ? ""
-    : "Укажите username в формате @username: 5–32 латинские буквы, цифры или _.";
+    : "Укажите username в формате @username: 5–32 латинские буквы, цифры или _, первая — буква, в конце не _ и без __ подряд.";
 }
 
 export function isStoredTask(task) {

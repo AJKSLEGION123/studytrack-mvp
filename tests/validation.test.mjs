@@ -71,6 +71,15 @@ test("validateTelegramHandle follows Telegram username rules", () => {
   }
 });
 
+test("validateTelegramHandle rejects names Telegram itself does not allow", () => {
+  assert.equal(validateTelegramHandle("@a2345"), "");
+  assert.equal(validateTelegramHandle("@study_track_bot"), "");
+  assert.equal(validateTelegramHandle("@" + "x".repeat(32)), "");
+  for (const bad of ["@12345", "@_____", "@1abcd", "@_abcd", "@abcd_", "@ab__cd"]) {
+    assert.ok(validateTelegramHandle(bad), bad);
+  }
+});
+
 test("validateTaskInput rejects malformed or impossible deadlines and long notes", () => {
   const base = { title: "Лабораторная", subject: "Базы данных", estimatedHours: 2 };
   const deadlineError = (deadline) => validateTaskInput({ ...base, deadline }).errors.deadline;
