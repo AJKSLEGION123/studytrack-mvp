@@ -88,10 +88,10 @@ test("an invalid task item is rejected with the shared validation message", asyn
   assert.equal(emptyTitle.body.error, "Задача №2: Введите название задания.");
 
   const badHours = await put(storage, { code: CODE, tasks: [makeTask({ estimatedHours: 0 })] });
-  assert.match(badHours.body.error, /^Задача №1: Оценка трудозатрат/);
+  assert.match(badHours.body.error, /^Задача №1 «Лабораторная №4»: Оценка трудозатрат/);
 
   const badDeadline = await put(storage, { code: CODE, tasks: [makeTask({ deadline: "2026-02-31T10:00" })] });
-  assert.equal(badDeadline.body.error, "Задача №1: Неверный формат даты дедлайна.");
+  assert.equal(badDeadline.body.error, "Задача №1 «Лабораторная №4»: Неверный формат даты дедлайна.");
 
   const brokenTasks = [
     null,
@@ -108,15 +108,22 @@ test("an invalid task item is rejected with the shared validation message", asyn
   for (const broken of brokenTasks) {
     const res = await put(storage, { code: CODE, tasks: [broken] });
     assert.equal(res.status, 400);
-    assert.equal(res.body.error, "Задача №1: неверная структура задачи.");
+    assert.match(res.body.error, /^Задача №1( «Лабораторная №4»)?: неверная структура задачи\.$/);
   }
   assert.equal(storage.data.size, 0);
+});
+
+test("the error names the task by its title so it can be found in the list", async () => {
+  const longTitle = "Очень длинное название лабораторной работы по базам данных №12";
+  const res = await put(createMemoryStorage(), { code: CODE, tasks: [makeTask({ title: longTitle, estimatedHours: 500 })] });
+  assert.equal(res.status, 400);
+  assert.match(res.body.error, /^Задача №1 «Очень длинное название лабораторной рабо…»: Оценка трудозатрат/);
 });
 
 test("duplicate task ids are rejected", async () => {
   const storage = createMemoryStorage();
   const res = await put(storage, { code: CODE, tasks: [makeTask(), makeTask({ title: "Другая задача" })] });
-  assert.deepEqual(res, { status: 400, body: { error: "Задача №2: повторяющийся id." } });
+  assert.deepEqual(res, { status: 400, body: { error: "Задача №2 «Другая задача»: повторяющийся id." } });
   assert.equal(storage.data.size, 0);
 });
 

@@ -4,6 +4,7 @@ import { isStoredTask, normalizeTaskPayload, validateTaskInput } from "../src/do
 export const MAX_TASKS = 500;
 export const MAX_BODY_BYTES = 1_000_000;
 const MAX_ID_LENGTH = 64;
+const MAX_LABEL_LENGTH = 40;
 
 const BAD_CODE_ERROR = "Неверный код синхронизации. Формат: ST-XXXX-XXXX-XXXX.";
 const STORAGE_ERROR = "Хранилище временно недоступно. Попробуйте позже.";
@@ -30,6 +31,12 @@ function findTaskError(task) {
   }
   const { errors } = validateTaskInput(task);
   return Object.values(errors)[0] || "";
+}
+
+function taskLabel(task, index) {
+  const title = typeof task?.title === "string" ? task.title.trim() : "";
+  if (!title) return `№${index + 1}`;
+  return `№${index + 1} «${title.length > MAX_LABEL_LENGTH ? `${title.slice(0, MAX_LABEL_LENGTH)}…` : title}»`;
 }
 
 function toStoredTask(task) {
@@ -72,7 +79,7 @@ export async function saveTasks(storage, rawBody, now = new Date()) {
   const ids = new Set();
   for (const [index, task] of body.tasks.entries()) {
     const error = findTaskError(task) || (ids.has(task.id) ? "повторяющийся id." : "");
-    if (error) return reply(400, { error: `Задача №${index + 1}: ${error}` });
+    if (error) return reply(400, { error: `Задача ${taskLabel(task, index)}: ${error}` });
     ids.add(task.id);
   }
 
