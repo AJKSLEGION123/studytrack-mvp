@@ -10,6 +10,8 @@ const CONFLICT_QUESTION =
   "На сервере есть более новые задачи с другого устройства, а на этом устройстве есть неотправленные изменения.\n\n" +
   "ОК — оставить задачи этого устройства и отправить их на сервер.\n" +
   "Отмена — загрузить задачи с сервера.";
+const SWITCH_WITHOUT_SERVER =
+  "На этом устройстве есть неотправленные изменения, а сервер пока не ответил. Код не переключён — попробуйте ещё раз, когда будет связь.";
 
 function errorState(error) {
   return { status: error.offline ? "offline" : "error", message: error.message };
@@ -19,6 +21,10 @@ export function useServerSync(tasks, setTasks, syncCode, setSyncCode) {
   const [sync, setSync] = useState({ status: "loading", message: "" });
   const [loadedCode, setLoadedCode] = useState(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
+  const [saveRound, setSaveRound] = useState(0);
+  const savingRef = useRef(null);
+  const syncCodeRef = useRef(syncCode);
+  syncCodeRef.current = syncCode;
   const syncStateRef = useRef(null);
   if (syncStateRef.current === null) {
     syncStateRef.current = readJsonStorage(SYNC_STATE_KEY, SYNCED_STATE, isSyncState);
@@ -46,10 +52,8 @@ export function useServerSync(tasks, setTasks, syncCode, setSyncCode) {
           setTasks(Array.isArray(data.tasks) ? data.tasks.filter(isStoredTask) : []);
           updateSyncState({ hasUnsentChanges: false, serverUpdatedAt: data.updatedAt });
           setSync({ status: "saved", message: "" });
-        } else if (action === SYNC_ACTION.SEND_LOCAL) {
-          updateSyncState({ serverUpdatedAt: data.updatedAt });
         } else {
-          setSync({ status: "local", message: "" });
+          updateSyncState({ hasUnsentChanges: true, serverUpdatedAt: data.updatedAt });
         }
         setLoadedCode(syncCode);
       })
@@ -76,22 +80,28 @@ export function useServerSync(tasks, setTasks, syncCode, setSyncCode) {
     let active = true;
     setSync({ status: "saving", message: "" });
     const timerId = setTimeout(() => {
-      putServerTasks(syncCode, tasks)
+      if (savingRef.current) return;
+      const request = putServerTasks(syncCode, tasks)
         .then((data) => {
-          if (!active) return;
-          updateSyncState({ hasUnsentChanges: false, serverUpdatedAt: data.updatedAt });
-          setSync({ status: "saved", message: "" });
+          if (syncCode !== syncCodeRef.current) return;
+          updateSyncState(active ? { hasUnsentChanges: false, serverUpdatedAt: data.updatedAt } : { serverUpdatedAt: data.updatedAt });
+          if (active) setSync({ status: "saved", message: "" });
         })
         .catch((error) => {
           if (active) setSync(errorState(error));
+        })
+        .finally(() => {
+          savingRef.current = null;
+          if (!active) setSaveRound((n) => n + 1);
         });
+      savingRef.current = request;
     }, SAVE_DELAY_MS);
 
     return () => {
       active = false;
       clearTimeout(timerId);
     };
-  }, [tasks, syncCode, loadedCode]);
+  }, [tasks, syncCode, loadedCode, saveRound]);
 
   function markChanged() {
     updateSyncState({ hasUnsentChanges: true });
@@ -100,12 +110,19 @@ export function useServerSync(tasks, setTasks, syncCode, setSyncCode) {
     }
   }
 
-  function switchCode(code) {
-    if (loadedCode === syncCode && syncStateRef.current.hasUnsentChanges) {
-      putServerTasks(syncCode, tasks).catch(() => {});
+  async function switchCode(code) {
+    if (syncStateRef.current.hasUnsentChanges) {
+      if (loadedCode !== syncCode) return SWITCH_WITHOUT_SERVER;
+      await savingRef.current;
+      try {
+        await putServerTasks(syncCode, tasks);
+      } catch (error) {
+        return `Изменения этого устройства не отправлены (${error.message.replace(/\.$/, "")}). Код не переключён — попробуйте ещё раз, когда будет связь.`;
+      }
     }
     updateSyncState(SYNCED_STATE);
     setSyncCode(code);
+    return "";
   }
 
   return { sync, markChanged, switchCode };

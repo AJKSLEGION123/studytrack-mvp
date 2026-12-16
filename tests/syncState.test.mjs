@@ -5,10 +5,10 @@ import { chooseLoadAction, isSyncState, SYNC_ACTION, SYNCED_STATE } from "../src
 const SAVED_AT = "2026-12-14T10:00:00.000Z";
 const LATER = "2026-12-14T11:00:00.000Z";
 
-test("without unsent changes the server copy wins, an empty server keeps the browser list", () => {
+test("without unsent changes the server copy wins, an empty server gets the browser list", () => {
   assert.equal(chooseLoadAction(SYNCED_STATE, SAVED_AT), SYNC_ACTION.TAKE_SERVER);
   assert.equal(chooseLoadAction({ hasUnsentChanges: false, serverUpdatedAt: SAVED_AT }, LATER), SYNC_ACTION.TAKE_SERVER);
-  assert.equal(chooseLoadAction(SYNCED_STATE, null), SYNC_ACTION.LOCAL_ONLY);
+  assert.equal(chooseLoadAction(SYNCED_STATE, null), SYNC_ACTION.SEND_LOCAL);
 });
 
 test("unsent changes are sent when nobody else changed the server copy", () => {

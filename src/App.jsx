@@ -229,9 +229,10 @@ export function App() {
         <SyncModal
           syncCode={syncCode}
           sync={sync}
-          onChangeCode={(code) => {
-            switchCode(code);
-            resetFilters();
+          onChangeCode={async (code) => {
+            const error = await switchCode(code);
+            if (!error) resetFilters();
+            return error;
           }}
           onClose={() => setShowSync(false)}
         />

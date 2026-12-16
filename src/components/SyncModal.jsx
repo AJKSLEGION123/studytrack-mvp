@@ -7,6 +7,7 @@ export function SyncModal({ syncCode, sync, onChangeCode, onClose }) {
   const [input, setInput] = useState("");
   const [err, setErr] = useState("");
   const [copyNote, setCopyNote] = useState("");
+  const [busy, setBusy] = useState(false);
 
   async function handleCopy() {
     try {
@@ -17,8 +18,9 @@ export function SyncModal({ syncCode, sync, onChangeCode, onClose }) {
     }
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
+    if (busy) return;
     const code = normalizeSyncCode(input);
     const error = validateSyncCode(code) || (code === syncCode ? "Это код этого устройства." : "");
     if (error) {
@@ -29,7 +31,13 @@ export function SyncModal({ syncCode, sync, onChangeCode, onClose }) {
       `Подключить код ${code}? Если на сервере есть задачи с этим кодом, они заменят задачи на этом устройстве.`
     );
     if (!confirmed) return;
-    onChangeCode(code);
+    setBusy(true);
+    const switchError = await onChangeCode(code);
+    setBusy(false);
+    if (switchError) {
+      setErr(switchError);
+      return;
+    }
     onClose();
   }
 
@@ -78,8 +86,8 @@ export function SyncModal({ syncCode, sync, onChangeCode, onClose }) {
           <button type="button" className="btn btn-secondary" onClick={onClose}>
             Закрыть
           </button>
-          <button type="submit" className="btn btn-primary">
-            Подключить код
+          <button type="submit" className="btn btn-primary" disabled={busy}>
+            {busy ? "Отправляю изменения…" : "Подключить код"}
           </button>
         </div>
       </form>
