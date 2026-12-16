@@ -24,12 +24,7 @@ function parseDeadline(value) {
  */
 export function validateTaskInput(input) {
   const errors = {};
-  const title = (input.title || "").trim();
-  const subject = (input.subject || "").trim();
-  const deadline = (input.deadline || "").trim();
-  const url = (input.url || "").trim();
-  const notes = (input.notes || "").trim();
-  const hours = Number(input.estimatedHours);
+  const { title, subject, deadline, url, notes, estimatedHours: hours } = normalizeTaskPayload(input);
 
   if (!title) {
     errors.title = "Введите название задания.";
@@ -81,15 +76,20 @@ export function validateTaskInput(input) {
   };
 }
 
+function cleanText(value) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
 export function normalizeTaskPayload(payload) {
+  const source = payload ?? {};
   return {
-    title: (payload.title || "").trim(),
-    subject: (payload.subject || "").trim(),
-    deadline: (payload.deadline || "").trim(),
-    estimatedHours: Number(payload.estimatedHours),
-    url: (payload.url || "").trim(),
-    notes: (payload.notes || "").trim(),
-    remindInTg: Boolean(payload.remindInTg),
+    title: cleanText(source.title),
+    subject: cleanText(source.subject),
+    deadline: cleanText(source.deadline),
+    estimatedHours: Number(source.estimatedHours),
+    url: cleanText(source.url),
+    notes: cleanText(source.notes),
+    remindInTg: Boolean(source.remindInTg),
   };
 }
 

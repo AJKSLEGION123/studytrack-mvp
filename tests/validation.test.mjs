@@ -83,3 +83,21 @@ test("validateTaskInput rejects malformed or impossible deadlines and long notes
   assert.ok(validateTaskInput({ ...base, deadline: "2026-12-10T18:00", notes: "N".repeat(1001) }).errors.notes);
   assert.equal(validateTaskInput({ ...base, deadline: "2026-12-10T18:00", notes: "N".repeat(1000) }).errors.notes, undefined);
 });
+
+test("validateTaskInput and normalizeTaskPayload do not crash on non-string fields", () => {
+  const { isValid, errors } = validateTaskInput({ title: 5, subject: ["SQL"], deadline: 20261224, estimatedHours: 2, url: 5, notes: {} });
+  assert.equal(isValid, false);
+  assert.equal(errors.title, "Введите название задания.");
+  assert.equal(errors.subject, "Укажите предмет.");
+  assert.equal(errors.deadline, "Выберите дату и время дедлайна.");
+  assert.equal(validateTaskInput(null).errors.title, "Введите название задания.");
+  assert.deepEqual(normalizeTaskPayload({ title: 5, url: 5, estimatedHours: "2" }), {
+    title: "",
+    subject: "",
+    deadline: "",
+    estimatedHours: 2,
+    url: "",
+    notes: "",
+    remindInTg: false,
+  });
+});
