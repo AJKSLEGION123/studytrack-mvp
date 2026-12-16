@@ -87,14 +87,15 @@ src/
     tokens.css       # Палитра и дизайн-токены (светлая и тёмная тема)
     app.css          # Стили компонентов и адаптив (860 px и 600 px)
 tests/
-  planner, plannerScenarios, validation, storage, demoTasks, syncCode, syncState, tasksService, api, tasksApi (*.test.mjs)
+  planner, plannerScenarios, validation, storage, demoTasks, syncCode, syncState, tasksService, api, backendScenarios, tasksApi (*.test.mjs)
+test.md            # Протокол тестирования: ручные проверки фронтенда и автотесты бэкенда
 ```
 
 ## Локальный запуск и проверка
 Нужен Node.js 20 или новее (`@vercel/blob` требует Node 20+, проверено на Node 24).
 ```bash
 npm install
-npm test        # 54 юнит-теста (node --test), сеть и токен не нужны
+npm test        # 61 тест (node --test), сеть и токен не нужны
 npm run build
 npm run dev     # только фронтенд: API нет, статус «Нет связи — сохранено в браузере»
 ```
