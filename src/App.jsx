@@ -50,8 +50,8 @@ function HomePage() {
 function AppPages({ path }) {
   const Page = APP_PAGES[path];
   const { user, isChecking } = useSession();
-  // На этом устройстве аккаунт не запомнен. Ждём ответа сервера, чтобы не мигнуть демо-данными.
-  if (!user && isChecking) return <p className="splash">Открываю…</p>;
+  // Ни аккаунта, ни своих заданий на устройстве нет. Ждём ответа сервера, чтобы не мигнуть демо-данными.
+  if (!user && isChecking && readGuestData() === null) return <p className="splash">Открываю…</p>;
   return (
     <TimerProvider>
       <DialogsProvider>
