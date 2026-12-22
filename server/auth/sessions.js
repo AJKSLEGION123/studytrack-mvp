@@ -18,11 +18,26 @@ function isHttps(c) {
   return new URL(c.req.url).protocol === "https:" || c.req.header("x-forwarded-proto") === "https";
 }
 
-function describeDevice(userAgent = "") {
-  const system = /Android|iPhone|iPad|Windows|Mac OS|Linux/.exec(userAgent)?.[0] ?? "";
-  const browser = /YaBrowser|Edg|OPR|Firefox|Chrome|Safari/.exec(userAgent)?.[0] ?? "";
-  const names = { YaBrowser: "Яндекс Браузер", Edg: "Edge", OPR: "Opera", "Mac OS": "macOS" };
-  return [browser, system].filter(Boolean).map((part) => names[part] ?? part).join(", ") || "Неизвестное устройство";
+// Порядок важен: Android называет себя и Linux, а Edge и Яндекс Браузер ещё и Chrome с Safari.
+const SYSTEMS = [["Android"], ["iPhone"], ["iPad"], ["Windows"], ["Mac OS", "macOS"], ["Linux"]];
+const BROWSERS = [
+  ["YaBrowser", "Яндекс Браузер"],
+  ["Edg", "Edge"],
+  ["OPR", "Opera"],
+  ["SamsungBrowser", "Samsung Internet"],
+  ["Firefox"],
+  ["FxiOS", "Firefox"],
+  ["CriOS", "Chrome"],
+  ["Chrome"],
+  ["Safari"],
+];
+
+export function describeDevice(userAgent = "") {
+  const nameFrom = (list) => {
+    const [mark, name = mark] = list.find(([part]) => userAgent.includes(part)) ?? [];
+    return name;
+  };
+  return [nameFrom(BROWSERS), nameFrom(SYSTEMS)].filter(Boolean).join(", ") || "Неизвестное устройство";
 }
 
 function writeCookie(c, token) {

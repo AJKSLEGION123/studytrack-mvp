@@ -1,5 +1,6 @@
 import test, { before } from "node:test";
 import assert from "node:assert/strict";
+import { describeDevice } from "../server/auth/sessions.js";
 import { hashPassword, verifyPassword } from "../server/auth/passwords.js";
 import { createClient, createTask, createTestApp, createTestDatabase, PASSWORD, registerClient } from "./helpers/api.mjs";
 
@@ -167,4 +168,17 @@ test("health, unknown addresses and caching headers", async () => {
   const broken = createTestApp({ query: async () => Promise.reject(new Error("password=secret")) });
   const down = await createClient(broken).get("/api/health");
   assert.deepEqual([down.status, down.body], [503, { ok: false, database: false }]);
+});
+
+test("the device list names phones and browsers correctly", () => {
+  const chrome = "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0";
+  for (const [userAgent, name] of [
+    [`Mozilla/5.0 (Linux; Android 14; Pixel 7) ${chrome} Mobile Safari/537.36`, "Chrome, Android"],
+    [`Mozilla/5.0 (Windows NT 10.0; Win64; x64) ${chrome} Safari/537.36`, "Chrome, Windows"],
+    [`Mozilla/5.0 (Windows NT 10.0; Win64; x64) ${chrome} Safari/537.36 Edg/143.0.0.0`, "Edge, Windows"],
+    [`Mozilla/5.0 (Windows NT 10.0; Win64; x64) ${chrome} YaBrowser/25.12 Safari/537.36`, "Яндекс Браузер, Windows"],
+    ["Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1", "Safari, iPhone"],
+    ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:140.0) Gecko/20100101 Firefox/140.0", "Firefox, macOS"],
+    [undefined, "Неизвестное устройство"],
+  ]) assert.equal(describeDevice(userAgent), name);
 });
