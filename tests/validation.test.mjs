@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeTaskPayload, validateTaskInput, validateTelegramHandle } from "../src/domain/validation.js";
+import { findStoredTaskError, findSubjectError, normalizeTaskPayload, validateTaskInput } from "../src/domain/validation.js";
 
 test("validateTaskInput rejects empty fields, bad hours, and invalid URLs", () => {
   const res = validateTaskInput({
@@ -60,24 +60,7 @@ test("normalizeTaskPayload trims strings and casts numeric/boolean fields", () =
   assert.equal(normalized.estimatedHours, 4);
   assert.equal(normalized.url, "https://github.com/AJKSLEGION123");
   assert.equal(normalized.notes, "Проверить автотесты");
-  assert.equal(normalized.remindInTg, true);
-});
-
-test("validateTelegramHandle follows Telegram username rules", () => {
-  assert.equal(validateTelegramHandle("@pavel_student"), "");
-  assert.equal(validateTelegramHandle("  @Study_Track2  "), "");
-  for (const bad of ["@abc", "@@@@", "@a b", "@my valid handle", "pavel_student", "@" + "x".repeat(33), ""]) {
-    assert.ok(validateTelegramHandle(bad), bad);
-  }
-});
-
-test("validateTelegramHandle rejects names Telegram itself does not allow", () => {
-  assert.equal(validateTelegramHandle("@a2345"), "");
-  assert.equal(validateTelegramHandle("@study_track_bot"), "");
-  assert.equal(validateTelegramHandle("@" + "x".repeat(32)), "");
-  for (const bad of ["@12345", "@_____", "@1abcd", "@_abcd", "@abcd_", "@ab__cd"]) {
-    assert.ok(validateTelegramHandle(bad), bad);
-  }
+  assert.equal(normalized.remind, true, "старое поле remindInTg читается как remind");
 });
 
 test("validateTaskInput rejects malformed or impossible deadlines and long notes", () => {
@@ -107,6 +90,49 @@ test("validateTaskInput and normalizeTaskPayload do not crash on non-string fiel
     estimatedHours: 2,
     url: "",
     notes: "",
-    remindInTg: false,
+    spentMinutes: 0,
+    remind: true,
+    repeat: "NONE",
+    steps: [],
+    grade: null,
   });
+});
+
+const stored = {
+  id: "t-1",
+  title: "Лабораторная",
+  subject: "Базы данных",
+  deadline: "2026-12-24T18:00",
+  estimatedHours: 2,
+  status: "TODO",
+};
+
+test("findStoredTaskError checks id, status, steps, grade and repeat", () => {
+  assert.equal(findStoredTaskError(stored), "");
+  assert.equal(findStoredTaskError({ ...stored, status: "DONE", completedAt: "2026-12-20T10:00:00.000Z", grade: 12 }), "");
+  for (const bad of [
+    null,
+    "task",
+    { ...stored, id: "" },
+    { ...stored, id: "../etc" },
+    { ...stored, id: "a".repeat(65) },
+    { ...stored, status: "FINISHED" },
+    { ...stored, completedAt: "вчера" },
+    { ...stored, repeat: "DAILY" },
+    { ...stored, grade: 13 },
+    { ...stored, grade: 4.5 },
+    { ...stored, spentMinutes: -5 },
+    { ...stored, steps: [{ id: "не-id", title: "Шаг" }] },
+    { ...stored, steps: Array.from({ length: 31 }, (_, i) => ({ id: `s${i}`, title: "Шаг" })) },
+  ]) {
+    assert.ok(findStoredTaskError(bad), JSON.stringify(bad)?.slice(0, 80));
+  }
+});
+
+test("findSubjectError accepts only known colours and non-empty names", () => {
+  const subject = { id: "s-1", name: "AI Core", color: "blue", teacher: "" };
+  assert.equal(findSubjectError(subject), "");
+  assert.ok(findSubjectError({ ...subject, name: "  " }));
+  assert.ok(findSubjectError({ ...subject, color: "red; background: url(x)" }));
+  assert.ok(findSubjectError({ ...subject, teacher: "N".repeat(81) }));
 });

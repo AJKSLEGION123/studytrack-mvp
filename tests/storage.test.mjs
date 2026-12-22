@@ -39,15 +39,25 @@ test("writeJsonStorage serializes and readJsonStorage restores valid data", () =
   });
 });
 
-test("restoreStoredTasks keeps an empty list and drops malformed tasks", () => {
-  const demo = () => [{ id: "demo" }];
-  const good = { id: "t1", title: "SQL", subject: "Базы данных", deadline: "2026-12-14T18:00", estimatedHours: 2, status: "TODO" };
+test("restoreStoredTasks upgrades tasks saved by version 1 and drops malformed ones", () => {
+  const old = {
+    id: "st-1797000000000",
+    title: "SQL",
+    subject: "Базы данных",
+    deadline: "2026-12-14T18:00",
+    estimatedHours: 2,
+    status: "TODO",
+    remindInTg: false,
+  };
 
-  assert.deepEqual(restoreStoredTasks(null, demo), [{ id: "demo" }]);
-  assert.deepEqual(restoreStoredTasks({ not: "array" }, demo), [{ id: "demo" }]);
-  assert.deepEqual(restoreStoredTasks([], demo), []);
-  assert.deepEqual(restoreStoredTasks([good, { id: "x", title: "old schema", status: "TODO" }, null], demo), [good]);
-  assert.deepEqual(restoreStoredTasks([{ id: "x", deadline: "not-a-date" }], demo), [{ id: "demo" }]);
+  assert.deepEqual(restoreStoredTasks(null), []);
+  assert.deepEqual(restoreStoredTasks({ not: "array" }), []);
+  const [task, ...rest] = restoreStoredTasks([old, { id: "x", title: "old schema", status: "TODO" }, null]);
+  assert.equal(rest.length, 0);
+  assert.equal(task.remind, false);
+  assert.deepEqual(task.steps, []);
+  assert.equal(task.completedAt, null);
+  assert.equal("remindInTg" in task, false);
 });
 
 test("date formatters do not crash on a missing deadline", () => {

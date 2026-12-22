@@ -1,3 +1,5 @@
+import { formatDateTime } from "./dates.js";
+
 export const TASK_STATUS = {
   TODO: "TODO",
   IN_PROGRESS: "IN_PROGRESS",
@@ -19,40 +21,48 @@ export const URGENCY_BUCKETS = {
 };
 
 export const BUCKET_TITLES = {
-  [URGENCY_BUCKETS.OVERDUE]: "Просрочено / Критично",
-  [URGENCY_BUCKETS.TODAY]: "Сегодня / Срочно",
-  [URGENCY_BUCKETS.WEEK]: "На этой неделе",
+  [URGENCY_BUCKETS.OVERDUE]: "Горит",
+  [URGENCY_BUCKETS.TODAY]: "Сдать за сутки",
+  [URGENCY_BUCKETS.WEEK]: "Ближайшие 7 дней",
   [URGENCY_BUCKETS.LATER]: "Позже",
-  [URGENCY_BUCKETS.DONE]: "Завершено",
+  [URGENCY_BUCKETS.DONE]: "Сдано",
 };
 
-/**
- * Classifies task urgency relative to `now` using deadline & effort buffer.
- */
+/** Запас, который добавляется к оценке часов: на отправку, правки и сюрпризы. */
+export const BUFFER_HOURS = 2;
+const MIN_REMAINING_HOURS = 0.5;
+
+export function isDone(task) {
+  return task.status === TASK_STATUS.DONE;
+}
+
+/** Сколько часов работы осталось: оценка минус записанное время, но не меньше получаса. */
+export function remainingHours(task) {
+  if (isDone(task)) return 0;
+  const estimate = Number(task.estimatedHours) || 1;
+  const spent = (Number(task.spentMinutes) || 0) / 60;
+  return Math.max(estimate - spent, MIN_REMAINING_HOURS);
+}
+
+/** Последний момент, когда ещё можно сесть за работу и успеть с запасом. */
+export function latestStart(task) {
+  return new Date(new Date(task.deadline).getTime() - (remainingHours(task) + BUFFER_HOURS) * 3600000);
+}
+
 export function classifyTaskUrgency(task, now = new Date()) {
-  if (task.status === TASK_STATUS.DONE) {
-    return URGENCY_BUCKETS.DONE;
-  }
+  if (isDone(task)) return URGENCY_BUCKETS.DONE;
 
-  const deadlineDate = new Date(task.deadline);
-  const diffHours = (deadlineDate.getTime() - now.getTime()) / 3600000;
-  const est = Number(task.estimatedHours) || 1;
-
-  if (Number.isNaN(diffHours) || diffHours < 0 || diffHours <= est + 2) {
+  const diffHours = (new Date(task.deadline).getTime() - now.getTime()) / 3600000;
+  if (Number.isNaN(diffHours) || diffHours <= remainingHours(task) + BUFFER_HOURS) {
     return URGENCY_BUCKETS.OVERDUE;
   }
-  if (diffHours <= 24) {
-    return URGENCY_BUCKETS.TODAY;
-  }
-  if (diffHours <= 24 * 7) {
-    return URGENCY_BUCKETS.WEEK;
-  }
+  if (diffHours <= 24) return URGENCY_BUCKETS.TODAY;
+  if (diffHours <= 24 * 7) return URGENCY_BUCKETS.WEEK;
   return URGENCY_BUCKETS.LATER;
 }
 
 export function formatDeadlineCountdown(deadlineIso, now = new Date()) {
-  const target = new Date(deadlineIso);
-  const diffMs = target.getTime() - now.getTime();
+  const diffMs = new Date(deadlineIso).getTime() - now.getTime();
   if (Number.isNaN(diffMs)) return "—";
   const absHours = Math.floor(Math.abs(diffMs) / 3600000);
   const days = Math.floor(absHours / 24);
@@ -65,20 +75,14 @@ export function formatDeadlineCountdown(deadlineIso, now = new Date()) {
   return absHours < 1 ? "меньше часа" : `через ${amount}`;
 }
 
+export const formatDateRu = formatDateTime;
+
 function searchable(text) {
   return text.toLowerCase().replaceAll("ё", "е");
 }
 
-export function formatDateRu(deadlineIso) {
-  const d = new Date(deadlineIso);
-  if (Number.isNaN(d.getTime())) return "—";
-  return new Intl.DateTimeFormat("ru-RU", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(d);
+function byDeadline(a, b) {
+  return new Date(a.deadline).getTime() - new Date(b.deadline).getTime();
 }
 
 export function filterAndGroupTasks(tasks, filters = {}, now = new Date()) {
@@ -86,53 +90,33 @@ export function filterAndGroupTasks(tasks, filters = {}, now = new Date()) {
   const q = searchable(query.trim());
 
   const enriched = tasks
-    .map((t) => ({
-      ...t,
-      bucket: classifyTaskUrgency(t, now),
-    }))
+    .map((t) => ({ ...t, bucket: classifyTaskUrgency(t, now) }))
     .filter((t) => {
       if (subject !== "ALL" && t.subject !== subject) return false;
       if (status !== "ALL" && t.status !== status) return false;
       if (urgency !== "ALL" && t.bucket !== urgency) return false;
-      if (q) {
-        const hay = searchable(`${t.title} ${t.subject} ${t.notes || ""}`);
-        if (!hay.includes(q)) return false;
-      }
-      return true;
+      return !q || searchable(`${t.title} ${t.subject} ${t.notes || ""}`).includes(q);
     })
-    .sort((a, b) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime());
+    .sort(byDeadline);
 
-  const groups = {
-    [URGENCY_BUCKETS.OVERDUE]: [],
-    [URGENCY_BUCKETS.TODAY]: [],
-    [URGENCY_BUCKETS.WEEK]: [],
-    [URGENCY_BUCKETS.LATER]: [],
-    [URGENCY_BUCKETS.DONE]: [],
-  };
-
-  for (const t of enriched) {
-    groups[t.bucket].push(t);
-  }
+  const groups = Object.fromEntries(Object.values(URGENCY_BUCKETS).map((bucket) => [bucket, []]));
+  for (const t of enriched) groups[t.bucket].push(t);
+  groups[URGENCY_BUCKETS.DONE].reverse();
   return groups;
 }
 
 export function computeStats(tasks, now = new Date()) {
-  let overdue = 0;
-  let today = 0;
-  let week = 0;
-  let later = 0;
-  let done = 0;
-  let inProgress = 0;
-
+  const stats = { total: tasks.length, overdue: 0, today: 0, week: 0, later: 0, done: 0, inProgress: 0 };
+  const field = {
+    [URGENCY_BUCKETS.OVERDUE]: "overdue",
+    [URGENCY_BUCKETS.TODAY]: "today",
+    [URGENCY_BUCKETS.WEEK]: "week",
+    [URGENCY_BUCKETS.LATER]: "later",
+    [URGENCY_BUCKETS.DONE]: "done",
+  };
   for (const t of tasks) {
-    if (t.status === TASK_STATUS.IN_PROGRESS) inProgress += 1;
-    const b = classifyTaskUrgency(t, now);
-    if (b === URGENCY_BUCKETS.OVERDUE) overdue += 1;
-    else if (b === URGENCY_BUCKETS.TODAY) today += 1;
-    else if (b === URGENCY_BUCKETS.WEEK) week += 1;
-    else if (b === URGENCY_BUCKETS.LATER) later += 1;
-    else done += 1;
+    if (t.status === TASK_STATUS.IN_PROGRESS) stats.inProgress += 1;
+    stats[field[classifyTaskUrgency(t, now)]] += 1;
   }
-
-  return { total: tasks.length, overdue, today, week, later, done, inProgress };
+  return stats;
 }

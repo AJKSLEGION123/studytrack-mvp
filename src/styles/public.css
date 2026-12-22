@@ -1,0 +1,271 @@
+.public {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.public main {
+  flex: 1;
+}
+
+.public-header,
+.public-actions,
+.public-footer {
+  display: flex;
+  align-items: center;
+}
+
+.public-header {
+  justify-content: space-between;
+  padding: 16px 0;
+}
+
+.public-actions {
+  gap: 8px;
+}
+
+.public-footer {
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 64px;
+  padding: 20px 0 28px;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.public-footer span {
+  margin-right: auto;
+}
+
+/* Главная */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 40px 56px;
+  padding: 56px 0 72px;
+}
+
+.hero h1 {
+  font-size: clamp(34px, 5vw, 54px);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.hero-text {
+  max-width: 50ch;
+  margin: 20px 0 28px;
+  font-size: 18px;
+  text-wrap: pretty;
+}
+
+.hero .button-row + p {
+  margin-top: 12px;
+}
+
+.calculator {
+  padding: 26px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+.calculator h2 {
+  margin-bottom: 16px;
+  font-size: 20px;
+}
+
+.calculator-result {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-height: 112px;
+  margin: 4px 0 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+
+.calculator-result strong {
+  font-size: 24px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.landing-section {
+  padding: 40px 0;
+}
+
+.landing-section > h2,
+.landing-split h2 {
+  margin-bottom: 20px;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+
+.landing-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  align-items: center;
+  gap: 32px 56px;
+}
+
+.landing-split p {
+  text-wrap: pretty;
+}
+
+.landing-split p + p {
+  margin-top: 12px;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 40px;
+}
+
+.features svg {
+  color: var(--blue);
+}
+
+.features h3 {
+  margin: 8px 0 4px;
+  font-size: 17px;
+}
+
+.features p {
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
+
+.questions {
+  max-width: 760px;
+}
+
+.questions details {
+  border-bottom: 1px solid var(--border);
+}
+
+.questions summary {
+  padding: 16px 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.questions p {
+  padding: 0 0 18px;
+  color: var(--text-muted);
+}
+
+/* Вход, общая ссылка, тексты */
+.auth {
+  max-width: 420px;
+  margin: 32px auto 0;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.auth h1 + .muted {
+  margin-top: 6px;
+}
+
+.auth form,
+.auth .recovery {
+  margin-top: 20px;
+}
+
+.auth details {
+  margin-top: 16px;
+}
+
+.auth details p {
+  margin-top: 6px;
+}
+
+.auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-top: 18px;
+  font-size: 14px;
+}
+
+.narrow {
+  max-width: 720px;
+  margin: 32px auto 0;
+}
+
+.narrow > .task-list,
+.narrow > .button-row {
+  margin-top: 20px;
+}
+
+.shared-known {
+  margin-top: 20px;
+}
+
+.prose h2 {
+  margin: 28px 0 8px;
+}
+
+.prose p + p {
+  margin-top: 12px;
+}
+
+.prose ul {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.prose li + li {
+  margin-top: 4px;
+}
+
+@media (max-width: 860px) {
+  .hero,
+  .landing-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero {
+    padding: 28px 0 40px;
+  }
+
+  .features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .public {
+    padding: 0 16px;
+  }
+
+  .hero .btn-large {
+    flex: 1 1 auto;
+  }
+
+  .calculator,
+  .auth {
+    padding: 20px 16px;
+  }
+
+  .features {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .public-footer span {
+    width: 100%;
+  }
+}

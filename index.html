@@ -2,25 +2,28 @@
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>StudyTrack — Планировщик учебных дедлайнов</title>
-    <script>
-      try {
-        var savedTheme = JSON.parse(localStorage.getItem("studytrack_theme_v1"));
-        var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        document.documentElement.dataset.theme =
-          savedTheme === "dark" || savedTheme === "light" ? savedTheme : prefersDark ? "dark" : "light";
-      } catch (error) {}
-    </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>StudyTrack — планировщик учебных дедлайнов</title>
+    <meta
+      name="description"
+      content="Собирает учебные дедлайны и считает, когда пора садиться за каждую работу. План по дням, календарь, напоминания, ссылка для группы."
     />
+    <meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0F1623" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="StudyTrack: видно, что сдавать первым" />
+    <meta property="og:description" content="Планировщик учебных дедлайнов: срочность, план по дням, календарь и напоминания." />
+    <meta property="og:image" content="https://studytrack-mvp.vercel.app/og.png" />
+    <meta property="og:url" content="https://studytrack-mvp.vercel.app/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script src="/theme.js"></script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>Для работы StudyTrack нужен JavaScript. Включите его в настройках браузера.</noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -17,3 +17,11 @@ export function writeJsonStorage(key, value) {
     return false;
   }
 }
+
+export function removeStorage(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Хранилище закрыто настройками браузера: удалять нечего.
+  }
+}

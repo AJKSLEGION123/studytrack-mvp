@@ -1,24 +1,34 @@
 {
   "name": "studytrack-mvp",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
-  "description": "StudyTrack — умный веб-планировщик учебных дедлайнов (MVP)",
+  "description": "StudyTrack — планировщик учебных дедлайнов: аккаунты, план по дням, календарь, напоминания",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test \"tests/*.test.mjs\"",
+    "e2e": "playwright test",
+    "vercel-build": "npm test && node scripts/prepare-production.mjs && vite build"
   },
   "dependencies": {
-    "@vercel/blob": "^2.9.0",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@neondatabase/serverless": "^1.2.2",
+    "@vercel/schedules": "^0.1.0",
+    "hono": "^5.0.5",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@electric-sql/pglite": "^0.6.4",
+    "@hono/node-server": "^2.1.13",
+    "@playwright/test": "^1.66.1",
     "@vitejs/plugin-react": "^4.3.4",
     "vite": "^6.2.0"
   }
