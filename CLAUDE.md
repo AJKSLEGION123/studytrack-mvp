@@ -1,27 +1,28 @@
-# CLAUDE.md — StudyTrack Web MVP
+# CLAUDE.md — StudyTrack
 
-## Stack
-- Vite 6 + React 19 (modular functional components, CSS tokens, zero heavy UI bloat)
-- Pure ESM domain layer (`src/domain/planner.js`, `src/domain/validation.js`) covered by `node --test`
-- Client persistence via `localStorage` under a versioned key (`studytrack_mvp_tasks_v1`); stored tasks are checked on load by `restoreStoredTasks`, malformed ones are skipped, and an empty list stays empty
-- Backend: Vercel Functions in `/api` (web-standard `export default { fetch(request) }`, Node.js runtime) + private Vercel Blob store via `@vercel/blob`; tasks live at `tasks/<syncCode>.json`
-- Sync: anonymous code `ST-XXXX-XXXX-XXXX` from `src/domain/syncCode.js`; `localStorage` stays the offline cache; `useServerSync` loads on start (server wins if it has data) and saves the whole list 600 ms after each change
+React 19 + Vite 6 on the client, one Hono app on Vercel Functions, Postgres (Neon in production, PGlite in dev and tests). Plain JavaScript, ESM. README.md describes the features and the API.
 
-## Rules
-- Deadlines are local `YYYY-MM-DDTHH:mm` strings (the `datetime-local` format). Never build them with `toISOString()`, which returns UTC.
-- Tests must cover the local format with a fixed `now`, not only UTC strings ending in `Z`.
-- Static styles go to `src/styles/app.css`; inline `style` only for values computed at runtime.
+## Boundaries
+- `src/domain/` is pure: no React, no DOM, no network. The server imports the same modules; never copy a rule into `server/`.
+- `createApp({ db, push, telegram, now })` gets every external dependency as an argument. Only `server/production.js` reads `process.env`.
+- UI components change data only through `usePlanner()` actions (`src/state/plannerActions.js`). `plannerStore.js` owns localStorage, the outbox and the network.
+- Routes live in `server/routes/`. Wrong input throws `HttpError(400, "<message in Russian>")`.
 
-## Backend rules
-- Handlers in `/api` stay thin: read method, query and raw body, call `server/tasksService.js`, turn `{ status, body }` into `Response.json`. No business logic in handlers.
-- `server/tasksService.js` gets storage as `{ read(code), write(code, data) }`; only `server/blobStorage.js` imports `@vercel/blob`. Tests use an in-memory storage, never the real store.
-- Validate on the server with the same modules as the client: `src/domain/validation.js` (`isStoredTask`, `validateTaskInput`, `normalizeTaskPayload`) and `src/domain/syncCode.js`. Never copy a rule into the server.
-- Errors: 400 with a Russian message for bad input, 405 for other methods, 500 with a generic message for storage failures (details only in `console.error`).
-- Secrets: the only env var is `BLOB_READ_WRITE_TOKEN`. Never commit `.env*`, never print, log or return the token; `/api/health` returns only a boolean.
-- Check `@vercel/blob` options against the installed typings (`node_modules/@vercel/blob/dist/index.d.ts`), not from memory.
+## Data rules
+- A deadline is a local `YYYY-MM-DDTHH:mm` string. Never build it with `toISOString()`: that is UTC. The time zone is in `users.time_zone`.
+- Every query on user data filters by `user_id`. Values go into SQL only as parameters.
+- `POST /planner/changes` must stay safe to repeat: the client resends a batch when the answer is lost.
+- A changed record is sent with `changed: [fields]`, and the server updates only those fields. A new record has no `changed`. A new field must be added to `TASK_COLUMN_BY_FIELD` in `server/plannerStore.js`, otherwise its edits are rejected.
+- The database changes only through a new file in `server/db/migrations/`. Never edit an applied one. Migrations run before the new code goes live, so the old code must still work with the new schema.
+- Never log or return a password, a token or an email. `api/cron/reminders.js` must stay without a route.
 
-## Verification Gate
-Before every commit or deploy:
-1. `npm test` — all unit tests pass (planner, validation, storage, demo data, sync code, tasks service, API handlers, API client).
-2. `npm run build` — production Vite bundle builds with 0 warnings/errors.
-3. `git diff --cached` shows no `.env*`, tokens, or IDE clutter.
+## Interface
+- Text is Russian, sentence case. An error says what to do. Undo in a toast instead of a confirmation, except for irreversible actions.
+- The CSP forbids inline scripts and styles in HTML. React `style` is fine for values computed at runtime.
+- Colours come from `src/styles/tokens.css`, both themes. A new colour needs a light and a dark value with a 4.5:1 contrast for text.
+- Every control works from the keyboard and has a name; `e2e/accessibility.spec.js` checks each screen with axe.
+
+## Before every commit
+1. `npm test`
+2. `npm run e2e` (builds the app and serves it with the production headers)
+3. `git diff --cached` has no `.env*`, tokens or keys

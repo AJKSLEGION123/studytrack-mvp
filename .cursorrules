@@ -1,24 +1,10 @@
-# StudyTrack MVP — AI Coding Rules
+# StudyTrack — rules for AI assistants
 
-You are assisting in building **StudyTrack**, a student deadline planner web MVP (ITSTEP Final Project: Vibe Coding Sprint).
+The rules are in CLAUDE.md: read it before changing code. The short version:
 
-## Architecture & Code Style
-- Keep domain logic strictly separate from React UI components (`src/domain/` must stay pure ES modules testable with `node --test`).
-- Never duplicate priority calculation, deadline formatting, or validation logic across components.
-- Store deadlines as local `YYYY-MM-DDTHH:mm` strings (the `datetime-local` format); never build them with `toISOString()`, which returns UTC.
-- Handle user input errors explicitly with clear Russian field-level validation messages (empty title/subject, invalid date, non-positive estimated hours, malformed URL).
-- Visual design system follows the StudyTrack palette:
-  - Background: `#F6F4EF` (warm milk)
-  - Surface cards: `#FFFFFF`
-  - Primary brand: `#2F5D8C` (deep blue)
-  - Accent / urgent: `#D9583B` (terracotta)
-  - Ink / text: `#1F2A37`, muted `#5F6773`
-  - Font: `Inter`, crisp 1px borders, clear spacing.
-- Maintain clean Git commits per feature and verify `npm test` + `npm run build` after every change.
-
-## Backend (Vercel Functions + Vercel Blob)
-- `/api/*.js` handlers are thin: parse the request, call `server/tasksService.js`, return `Response.json`. Logic lives in the service, which receives storage as `{ read, write }`.
-- Reuse `src/domain/validation.js` and `src/domain/syncCode.js` on the server; never duplicate validation rules.
-- Blob access is private; pathname `tasks/<code>.json`, overwrite allowed, no random suffix.
-- Return 400 with Russian messages for bad input, 405 for other methods, 500 with a generic message when storage fails.
-- Never commit `.env*` files and never print or return `BLOB_READ_WRITE_TOKEN`.
+- Domain logic goes to `src/domain/` as pure ES modules shared by the client and the server.
+- Deadlines are local `YYYY-MM-DDTHH:mm` strings, never `toISOString()`.
+- Every query on user data filters by `user_id`; the database changes only through migrations.
+- Interface text is Russian; an error says how to fix it.
+- Palette and font: `src/styles/tokens.css`, Inter.
+- `npm test` and `npm run e2e` pass before every commit; `.env*` files are never committed.
